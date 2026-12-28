@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الشامل المهني | منصة الحرفيين والعمال في الجزائر (69 ولاية)</title>
+  <meta name="description" content="الشامل المهني — منصة جزائرية مجانية تربط أصحاب العمل والمواطنين بالحرفيين والعمال المساعدين في جميع ولايات الجزائر الـ 69." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f3f6fb; --surface: #ffffff; --surface-2: #f8fafd; --ink: #0f1f33; --muted: #5a6c84;
+      --border: #dde6f2; --primary: #0c7474; --primary-hover: #095b5b; --accent: #d97706;
+      --danger: #dc2626; --success: #15803d; --topbar-bg: rgba(9, 25, 42, 0.94);
+      --shadow: 0 20px 50px rgba(15, 31, 51, 0.12); --shadow-sm: 0 8px 24px rgba(15, 31, 51, 0.06);
+      --radius: 18px;
+    }
+    body.dark {
+      --bg: #071320; --surface: #0e2033; --surface-2: #132a42; --ink: #eef4fb; --muted: #96abc4;
+      --border: #1e3754; --shadow: 0 20px 50px rgba(0, 0, 0, 0.45); --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.65;
+      min-height: 100vh; display: flex; flex-direction: column;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .svg-ic { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+    .svg-ic.lg { width: 22px; height: 22px; }
+    .svg-ic.sm { width: 15px; height: 15px; }
+
+    @keyframes colorShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .grad-btn {
+      background: linear-gradient(120deg, #0c7474, #0284c7, #0f766e, #d97706, #0c7474);
+      background-size: 320% 320%; animation: colorShift 9s ease infinite;
+      color: #fff; font-weight: 700; font-size: 0.84rem; padding: 0.48rem 0.92rem;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 0.42rem; white-space: nowrap; box-shadow: 0 5px 16px rgba(12, 116, 116, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .grad-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(12, 116, 116, 0.38); }
+    .grad-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .grad-btn.alt { background: linear-gradient(120deg, #0f766e, #16a34a, #0284c7, #0f766e); background-size: 320% 320%; animation: colorShift 7.5s ease infinite; }
+    .grad-btn.warm { background: linear-gradient(120deg, #b45309, #ea580c, #0d6e6e, #b45309); background-size: 320% 320%; animation: colorShift 8.5s ease infinite; }
+    .grad-btn.ghost { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); animation: none; box-shadow: none; }
+    .grad-btn.ghost:hover { background: rgba(255,255,255,0.2); }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 120; background: var(--topbar-bg);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.1); box-shadow: 0 8px 28px rgba(0,0,0,0.24);
+    }
+    .topbar-inner {
+      width: min(1440px, 97%); margin-inline: auto; display: flex; align-items: center;
+      justify-content: space-between; gap: 0.72rem; min-height: 72px; padding: 0.5rem 0; flex-wrap: nowrap;
+    }
+    .top-right-group { display: flex; align-items: center; gap: 0.62rem; flex-shrink: 0; }
+    .hamburger-btn {
+      width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,0.09);
+      color: #fff; display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.16);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .hamburger-btn:hover { background: rgba(255,255,255,0.2); transform: scale(1.03); }
+    .brand { display: flex; align-items: center; gap: 0.52rem; font-weight: 900; font-size: 1.15rem; letter-spacing: -0.2px; white-space: nowrap; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #14b8a6 0%, #0284c7 55%, #f59e0b 100%);
+      display: grid; place-items: center; color: #fff; box-shadow: 0 4px 14px rgba(20, 184, 166, 0.35);
+    }
+    .top-nav-buttons { display: flex; align-items: center; gap: 0.42rem; flex-wrap: nowrap; scrollbar-width: none; }
+    .top-nav-buttons::-webkit-scrollbar { display: none; }
+
+    .top-search-wrap {
+      position: relative; display: flex; align-items: center; gap: 0.38rem;
+      background: rgba(255,255,255,0.1); padding: 0.35rem; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22); flex: 0 1 445px; min-width: 260px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .top-search-wrap:focus-within { border-color: #2dd4bf; background: rgba(255,255,255,0.16); }
+    .search-field-wrap { position: relative; display: flex; align-items: center; flex: 1.1; min-width: 0; }
+    .search-field-wrap .search-ic { position: absolute; inset-inline-start: 10px; color: #4b5c74; pointer-events: none; display: grid; place-items: center; }
+    .top-search-wrap input, .top-search-wrap select {
+      background: #fff; color: #0f1f33; border: none; border-radius: 999px;
+      padding: 0.47rem 0.78rem; font-size: 0.83rem; font-weight: 600; outline: none; width: 100%; min-width: 0;
+    }
+    .top-search-wrap input { padding-inline-start: 2rem; }
+    .top-search-wrap select { flex: 1; }
+
+    .search-dropdown {
+      position: absolute; top: calc(100% + 12px); inset-inline-end: 0; width: min(470px, 94vw);
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 20px; box-shadow: var(--shadow); z-index: 150; overflow: hidden; display: none;
+    }
+    .search-dropdown.open { display: block; animation: dropIn 0.18s ease; }
+    @keyframes dropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .dropdown-head {
+      background: var(--surface-2); padding: 0.68rem 1rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.82rem; font-weight: 700;
+    }
+    .timer-pill {
+      background: #0c2338; color: #fde68a; padding: 0.2rem 0.68rem; border-radius: 999px;
+      font-size: 0.77rem; display: inline-flex; align-items: center; gap: 0.3rem; font-variant-numeric: tabular-nums;
+    }
+    .timer-bar { height: 3px; background: var(--border); width: 100%; }
+    .timer-bar-fill { height: 100%; background: linear-gradient(90deg, #14b8a6, #f59e0b); width: 100%; transition: width 1s linear; }
+    .dropdown-list { max-height: 390px; overflow-y: auto; padding: 0.48rem; display: grid; gap: 0.38rem; }
+    .craft-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem;
+      padding: 0.68rem 0.82rem; border-radius: 14px; border: 1px solid transparent; cursor: pointer;
+      width: 100%; text-align: right; background: var(--surface);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+    .craft-item:hover { background: var(--surface-2); border-color: #2dd4bf; transform: translateX(-2px); }
+    .craft-main { display: flex; align-items: center; gap: 0.68rem; min-width: 0; }
+    .avatar-sm {
+      width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #0c7474, #0284c7);
+      color: #fff; font-weight: 800; font-size: 0.96rem; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .craft-item strong { display: flex; align-items: center; gap: 0.32rem; flex-wrap: wrap; font-size: 0.92rem; line-height: 1.3; }
+    .craft-item small { color: var(--muted); font-size: 0.78rem; display: block; }
+    .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.16rem 0.54rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.busy { background: #fee2e2; color: #991b1b; }
+    .badge.gold { background: #fef3c7; color: #92400e; }
+    .badge.blue { background: #dbeafe; color: #1e40af; }
+    .dropdown-empty { padding: 1.9rem 1rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+    .announcement-bar {
+      background: linear-gradient(90deg, #fffbeb, #fef3c7, #fffbeb);
+      border-bottom: 1px solid #fcd34d; color: #78350f; text-align: center;
+      padding: 0.5rem 1rem; font-size: 0.86rem; font-weight: 700; display: none;
+    }
+    .announcement-bar.show { display: block; }
+
+    main { flex: 1; }
+    .container { width: min(1240px, 94%); margin-inline: auto; }
+    .hero {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(20, 184, 166, 0.22), transparent 44%),
+        radial-gradient(circle at 86% 24%, rgba(2, 132, 199, 0.20), transparent 42%),
+        radial-gradient(circle at 50% 95%, rgba(217, 119, 6, 0.16), transparent 46%),
+        linear-gradient(175deg, #07192b 0%, #0d2b3f 56%, #0b2234 100%);
+      color: #fff; padding: 4.1rem 0 4.3rem; text-align: center;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 38px 38px; pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 2; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.48rem; padding: 0.36rem 1rem;
+      border-radius: 999px; background: rgba(255,255,255,0.09); border: 1px solid rgba(153, 246, 228, 0.28);
+      font-size: 0.84rem; font-weight: 700; color: #99f6e4; margin-bottom: 1.15rem;
+    }
+    .hero h1 { font-size: clamp(1.85rem, 4.2vw, 3.05rem); font-weight: 900; line-height: 1.24; margin-bottom: 0.9rem; letter-spacing: -0.4px; }
+    .hero h1 span { background: linear-gradient(90deg, #5eead4, #fcd34d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero p { max-width: 740px; margin: 0 auto; color: rgba(255,255,255,0.84); font-size: 1.03rem; }
+    .hero-hint {
+      margin-top: 1.65rem; display: inline-flex; align-items: center; gap: 0.58rem;
+      background: rgba(255,255,255,0.07); border: 1px dashed rgba(253, 230, 138, 0.42);
+      padding: 0.62rem 1.2rem; border-radius: 14px; font-size: 0.89rem; color: #fde68a;
+    }
+
+    .stats-strip { margin-top: -1.9rem; position: relative; z-index: 6; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.95rem; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 1.22rem 1rem; text-align: center; box-shadow: var(--shadow-sm); transition: transform 0.18s ease;
+    }
+    .stat-card:hover { transform: translateY(-3px); }
+    .stat-card strong { display: block; font-size: 1.55rem; color: var(--primary); font-weight: 900; line-height: 1.2; }
+    .stat-card span { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
+
+    .ads-slot { display: none; margin: 1.4rem auto 0; padding: 1rem 1.3rem; border-radius: 14px; border: 1.5px dashed #d97706; background: #fffbeb; text-align: center; font-weight: 700; color: #92400e; }
+    .ads-slot.visible { display: block; }
+
+    .section { padding: 3.1rem 0; }
+    .section-head { text-align: center; margin-bottom: 2rem; }
+    .section-title { font-size: 1.55rem; font-weight: 900; margin-bottom: 0.3rem; }
+    .section-sub { color: var(--muted); font-size: 0.95rem; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.55rem; box-shadow: var(--shadow-sm); transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .info-card:hover { transform: translateY(-4px); border-color: #14b8a6; }
+    .info-card .ic {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(12,116,116,0.14), rgba(2,132,199,0.12));
+      color: var(--primary); display: grid; place-items: center; margin-bottom: 0.9rem;
+    }
+    body.dark .info-card .ic { color: #5eead4; background: rgba(20,184,166,0.15); }
+    .info-card h3 { font-size: 1.06rem; font-weight: 800; margin-bottom: 0.38rem; }
+    .info-card p { font-size: 0.9rem; color: var(--muted); }
+
+    .crafts-showcase {
+      margin-top: 2rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.3rem 1.5rem; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: center; gap: 0.55rem; box-shadow: var(--shadow-sm);
+    }
+    .craft-pill { padding: 0.32rem 0.85rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+
+    .overlay { position: fixed; inset: 0; background: rgba(7, 19, 32, 0.62); backdrop-filter: blur(4px); z-index: 200; opacity: 0; visibility: hidden; transition: all 0.22s ease; }
+    .overlay.open { opacity: 1; visibility: visible; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; inset-inline-start: 0; width: min(370px, 92vw);
+      background: var(--surface); z-index: 210; transform: translateX(100%);
+      transition: transform 0.26s ease; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 1.1rem 1.25rem; background: linear-gradient(135deg, #07192b, #0c3345); color: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .drawer-head-title { display: flex; align-items: center; gap: 0.55rem; font-weight: 800; }
+    .drawer-body { padding: 1rem; overflow-y: auto; display: grid; gap: 0.48rem; align-content: start; }
+    .menu-task {
+      width: 100%; text-align: right; padding: 0.78rem 0.95rem; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 0.65rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .menu-task:hover { background: rgba(12, 116, 116, 0.09); border-color: #14b8a6; }
+    .drawer-divider { height: 1px; background: var(--border); margin: 0.35rem 0; }
+    details.drawer-quick-reg { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    details.drawer-quick-reg summary { padding: 0.78rem 0.95rem; font-weight: 800; font-size: 0.9rem; color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 0.55rem; list-style: none; }
+    body.dark details.drawer-quick-reg summary { color: #5eead4; }
+    details.drawer-quick-reg summary::-webkit-details-marker { display: none; }
+    .drawer-quick-inner { padding: 0.75rem 0.95rem 0.95rem; border-top: 1px solid var(--border); }
+    .drawer-status { font-size: 0.77rem; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 0.62rem; text-align: center; border: 1px solid var(--border); }
+
+    .field { margin-bottom: 0.76rem; }
+    .field label { display: block; font-size: 0.83rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--ink); }
+    .req { color: var(--danger); }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 0.6rem 0.82rem; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--ink); font-size: 0.9rem; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(12, 116, 116, 0.14); }
+    .notice-box {
+      background: rgba(12, 116, 116, 0.08); border: 1px solid rgba(12, 116, 116, 0.26); color: var(--ink);
+      border-radius: 12px; padding: 0.7rem 0.9rem; font-size: 0.83rem; font-weight: 600;
+      margin-bottom: 0.85rem; display: flex; align-items: flex-start; gap: 0.52rem;
+    }
+    .tabs { display: flex; gap: 0.45rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+    .tab-btn { padding: 0.45rem 0.95rem; border-radius: 10px; font-weight: 700; font-size: 0.87rem; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .modal { position: fixed; inset: 0; z-index: 260; display: none; align-items: center; justify-content: center; padding: 1rem; background: rgba(7, 19, 32, 0.66); backdrop-filter: blur(6px); }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(740px, 96vw); max-height: 92vh; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 22px; overflow: hidden; display: flex;
+      flex-direction: column; box-shadow: 0 32px 80px rgba(0,0,0,0.42); animation: dropIn 0.2s ease;
+    }
+    .modal-card.wide { width: min(960px, 97vw); }
+    .modal-head { padding: 1rem 1.3rem; background: linear-gradient(135deg, #07192b, #0c3345); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; }
+    .modal-head h3 { font-size: 1.04rem; display: flex; align-items: center; gap: 0.5rem; }
+    .close-x { width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; display: grid; place-items: center; flex-shrink: 0; transition: background 0.15s ease; }
+    .close-x:hover { background: rgba(255,255,255,0.26); }
+    .modal-body { padding: 1.25rem; overflow-y: auto; }
+
+    .profile-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 0.9rem; }
+    .profile-identity { display: flex; align-items: center; gap: 0.9rem; }
+    .avatar-lg { width: 62px; height: 62px; border-radius: 18px; background: linear-gradient(135deg, #0c7474, #0284c7); color: #fff; font-size: 1.55rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .btn-sm {
+      padding: 0.46rem 0.88rem; border-radius: 10px; font-weight: 700; font-size: 0.83rem;
+      display: inline-flex; align-items: center; gap: 0.36rem; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--ink); transition: background 0.15s ease;
+    }
+    .btn-sm:hover { filter: brightness(0.95); }
+    .btn-sm.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-sm.primary:hover { background: var(--primary-hover); }
+    .btn-sm.danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+    .chat-box { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface-2); margin-top: 0.65rem; }
+    .chat-messages { height: 265px; overflow-y: auto; padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .msg { max-width: 82%; padding: 0.58rem 0.88rem; border-radius: 14px; font-size: 0.89rem; line-height: 1.48; word-break: break-word; }
+    .msg.me { align-self: flex-start; background: #0c7474; color: #fff; border-bottom-right-radius: 4px; }
+    .msg.them { align-self: flex-end; background: var(--surface); border: 1px solid var(--border); color: var(--ink); border-bottom-left-radius: 4px; }
+    .msg.sys { align-self: center; background: var(--border); color: var(--ink); font-size: 0.78rem; padding: 0.28rem 0.75rem; max-width: 96%; text-align: center; }
+    .msg-sender { display: block; font-size: 0.73rem; font-weight: 800; opacity: 0.85; margin-bottom: 0.15rem; }
+    .msg img { max-width: 240px; width: 100%; border-radius: 10px; display: block; margin-top: 0.35rem; }
+    .msg audio { width: 225px; max-width: 100%; height: 36px; margin-top: 0.32rem; display: block; }
+    .msg-meta { display: block; font-size: 0.7rem; opacity: 0.78; margin-top: 0.22rem; }
+    .chat-composer { display: flex; align-items: center; gap: 0.45rem; padding: 0.62rem; background: var(--surface); border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .chat-composer input[type="text"] { flex: 1; min-width: 150px; padding: 0.55rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--ink); outline: none; font-size: 0.88rem; }
+    .icon-action { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); color: var(--ink); display: grid; place-items: center; border: 1px solid var(--border); cursor: pointer; }
+    .icon-action.recording { background: #dc2626; color: #fff; border-color: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.6; } }
+
+    .reviews-list { margin-top: 0.75rem; display: grid; gap: 0.45rem; max-height: 170px; overflow-y: auto; }
+    .review-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.75rem; font-size: 0.84rem; }
+    .review-stars { color: #d97706; font-weight: 800; }
+
+    .rooms-bar { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+    .room-chip { padding: 0.4rem 0.85rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; }
+    .room-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; margin-bottom: 1rem; }
+    .admin-stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.75rem; text-align: center; }
+    .admin-stat-box strong { display: block; font-size: 1.25rem; color: var(--primary); }
+    .admin-stat-box span { font-size: 0.76rem; color: var(--muted); }
+    .admin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; margin-bottom: 1rem; }
+    .flag-row { display: flex; align-items: center; justify-content: space-between; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 0.58rem 0.68rem; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; }
+    th { background: var(--surface-2); font-weight: 800; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+    footer { margin-top: auto; background: #07192b; color: rgba(255,255,255,0.84); padding: 2.6rem 0 1.6rem; border-top: 4px solid #0c7474; }
+    .footer-mission { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 1.35rem; margin-bottom: 1.25rem; font-size: 0.92rem; }
+    .quran-box { background: linear-gradient(135deg, rgba(12, 116, 116, 0.25), rgba(180, 83, 9, 0.22)); border: 1px solid rgba(253, 230, 138, 0.35); border-radius: 16px; padding: 1.3rem; margin-bottom: 1.25rem; text-align: center; }
+    .quran-box h4 { color: #fde68a; margin-bottom: 0.65rem; font-size: 1rem; }
+    .ayah { font-size: 1.03rem; line-height: 2; color: #fff; font-weight: 600; margin-bottom: 0.45rem; }
+    .ayah small { color: #fde68a; font-size: 0.8rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.12); font-size: 0.84rem; }
+
+    .toast {
+      position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0b2234; color: #fff; padding: 0.68rem 1.25rem; border-radius: 999px;
+      font-weight: 700; font-size: 0.88rem; z-index: 400; opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; box-shadow: 0 12px 30px rgba(0,0,0,0.35); max-width: 92vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1180px) {
+      .topbar-inner { flex-wrap: wrap; }
+      .top-search-wrap { order: 3; flex: 1 1 100%; width: 100%; min-width: 0; }
+      .search-dropdown { width: 100%; inset-inline-end: 0; }
+    }
+    @media (max-width: 780px) {
+      .stats-grid, .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .info-grid, .admin-grid { grid-template-columns: 1fr; }
+      .top-nav-buttons { overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+      .grad-btn { padding: 0.42rem 0.72rem; font-size: 0.78rem; }
+      .brand { font-size: 1.04rem; }
+      .hero { padding: 3rem 0 3.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="announcement-bar" id="announcementBar"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-right-group">
+        <button class="hamburger-btn" id="openDrawerBtn" aria-label="القائمة والمهام" title="القائمة والمهام">
+          <svg class="svg-ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+        </button>
+        <a href="#top" class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg class="svg-ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+            </svg>
+          </span>
+          <span>الشامل المهني</span>
+        </a>
+      </div>
+
+      <nav class="top-nav-buttons" aria-label="أزرار المنصة العلوية">
+        <button type="button" class="grad-btn" id="openAuthBtn">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          <span id="openAuthBtnLabel">تسجيل / حساب</span>
+        </button>
+        <button type="button" class="grad-btn alt" id="openInboxBtn" style="display:none;">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>رسائلي</span>
+        </button>
+        <button type="button" class="grad-btn alt" id="openGroupChatBtn">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>دردشة 10</span>
+        </button>
+        <button type="button" class="grad-btn warm" id="openSavedBtn">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>المحفوظون</span>
+        </button>
+        <button type="button" class="grad-btn ghost" id="openPrivacyBtn">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>الخصوصية</span>
+        </button>
+        <button type="button" class="grad-btn warm" id="subscriptionsTopBtn" style="display:none;">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>الاشتراكات</span>
+        </button>
+      </nav>
+
+      <div class="top-search-wrap" id="searchWrap">
+        <div class="search-field-wrap">
+          <span class="search-ic" aria-hidden="true">
+            <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="text" id="searchProfession" list="professionSuggestions" placeholder="نوع المهنة (إجباري)..." autocomplete="off" />
+        </div>
+        <datalist id="professionSuggestions">
+          <option value="مساعد / عامل يومي"></option><option value="سباك"></option><option value="كهربائي"></option>
+          <option value="بناء"></option><option value="دهان"></option><option value="نجار"></option>
+          <option value="حداد"></option><option value="ميكانيكي"></option><option value="مكيفات وتبريد"></option>
+          <option value="طبيب منزلي"></option><option value="ممرض"></option><option value="سائق / نقل"></option>
+          <option value="خياط"></option><option value="حلاق"></option><option value="إلكترونيك"></option>
+          <option value="ألمنيوم"></option><option value="سيراميك"></option>
+        </datalist>
+        <select id="searchWilaya" aria-label="الولاية (69 ولاية)"></select>
+        <div class="search-dropdown" id="searchDropdown">
+          <div class="dropdown-head">
+            <span id="dropdownSummary">النتائج (بحد أقصى 10)</span>
+            <span class="timer-pill">
+              <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="rotationTimer">30ث</span>
+            </span>
+          </div>
+          <div class="timer-bar"><div class="timer-bar-fill" id="timerBarFill"></div></div>
+          <div class="dropdown-list" id="dropdownList"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <span class="hero-tag">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          مجاني 100% — يغطي جميع ولايات الجزائر الـ 69
+        </span>
+        <h1>منصة <span>«الشامل المهني»</span> لربط الحرفيين والعمال بأصحاب العمل</h1>
+        <p>سواء كنت حرفياً، عاملاً مساعداً في مصنع، صاحب مقهى أو طبيباً يقدم زيارات منزلية — سجّل مهنتك وولايتك مجاناً دون عرض رقم هاتفك للعموم، وتواصل مباشرة بأمان عبر المنصة.</p>
+        <div class="hero-hint">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="17" x2="7" y2="7"/><polyline points="7 17 7 7 17 7"/></svg>
+          <span>للبحث: املأ <strong>نوع المهنة</strong> و<strong>الولاية</strong> في أعلى يسار الشاشة لتنسدل قائمة من 10 أسماء تتجدد كل 30 ثانية</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="container stats-strip">
+      <div class="stats-grid">
+        <div class="stat-card"><strong id="statCraftsmen">0</strong><span>حرفي وعامل مسجّل</span></div>
+        <div class="stat-card"><strong>69</strong><span>ولاية جزائرية مدعومة</span></div>
+        <div class="stat-card"><strong>30 ثانية</strong><span>تدوير عادل لقائمة الـ 10</span></div>
+        <div class="stat-card"><strong id="statRooms">1</strong><span>غرف دردشة نشطة</span></div>
+      </div>
+    </div>
+
+    <div class="container"><div class="ads-slot" id="adsSlot">مساحة إعلانية مفعّلة من الإدارة — تواصل لعرض مشروعك هنا</div></div>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">كيف يعمل «الشامل المهني»؟</h2>
+          <p class="section-sub">بُنيت المنصة لتكون سريعة، خفيفة، عادلة، وتحمي خصوصية الطرفين.</p>
+        </div>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="ic"><svg class="svg-ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+            <h3>بحث إجباري في ولايتك فقط</h3>
+            <p>تحديد المهنة والولاية يمنع إهدار وقتك مع أشخاص من ولايات بعيدة، ويعرض 10 أسماء كحد أقصى تتجدد كل 30 ثانية لعدالة الفرص.</p>
+          </div>
+          <div class="info-card">
+            <div class="ic"><svg class="svg-ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+            <h3>ملف آمن بدون كشف الهاتف</h3>
+            <p>نمنع عرض أرقام الهواتف بالخارج لحمايتك من السحب والإزعاج. تواصل بنص، صور المشروع، رسالة صوتية (Vocal)، أو مكالمة فيديو — وتبادلا الرقم داخل المحادثة إن شئتما.</p>
+          </div>
+          <div class="info-card">
+            <div class="ic"><svg class="svg-ic lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <h3>غرف دردشة الـ 10 المؤقتة</h3>
+            <p>كل عضو يمكنه فتح غرفة وجمع حتى 10 أشخاص برابط دعوة مباشر، بالنص والصور فقط دون تخزين دائم — وتُمسح الرسائل تلقائياً عند إغلاق الجلسة.</p>
+          </div>
+        </div>
+        <div class="crafts-showcase" aria-label="أمثلة على المهن المدعومة">
+          <span class="craft-pill">مساعد / عامل يومي</span><span class="craft-pill">سباك</span><span class="craft-pill">كهربائي</span>
+          <span class="craft-pill">بناء</span><span class="craft-pill">دهان</span><span class="craft-pill">نجار</span>
+          <span class="craft-pill">حداد</span><span class="craft-pill">مكيفات وتبريد</span><span class="craft-pill">ميكانيكي</span>
+          <span class="craft-pill">طبيب منزلي</span><span class="craft-pill">ممرض</span><span class="craft-pill">سائق / نقل</span>
+          <span class="craft-pill">ألمنيوم</span><span class="craft-pill">سيراميك</span><span class="craft-pill">إلكترونيك</span>
+          <span class="craft-pill">خياط</span><span class="craft-pill">حلاق</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="overlay" id="drawerOverlay"></div>
+  <aside class="drawer" id="menuDrawer" aria-label="قائمة المهام والتسجيل">
+    <div class="drawer-head">
+      <div class="drawer-head-title">
+        <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>مهام الشامل المهني</span>
+      </div>
+      <button type="button" class="close-x" id="closeDrawerBtn" aria-label="إغلاق">
+        <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <button type="button" class="menu-task" id="taskOpenAuth"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>حسابي / تسجيل حرفي جديد (مجاني)</span></button>
+      <button type="button" class="menu-task" id="taskOpenInbox" style="display:none;"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>صندوق الرسائل الواردة</span></button>
+      <button type="button" class="menu-task" id="taskFocusSearch"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>البحث عن حرفي في ولايتك</span></button>
+      <button type="button" class="menu-task" id="taskOpenGroup"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>دخول غرف دردشة الـ 10</span></button>
+      <button type="button" class="menu-task" id="taskOpenSaved"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>الحرفيون المحفوظون</span></button>
+      <button type="button" class="menu-task" id="taskToggleTheme"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span id="themeLabel">تفعيل الوضع الليلي</span></button>
+      <button type="button" class="menu-task" id="taskOpenReport"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>إرسال بلاغ أو شكوى</span></button>
+      <button type="button" class="menu-task" id="taskOpenPrivacy"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>سياسة الخصوصية والأمان</span></button>
+      <button type="button" class="menu-task" id="taskOpenMission"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>رسالة الموقع وإخلاء المسؤولية</span></button>
+      <div class="drawer-divider"></div>
+      <details class="drawer-quick-reg">
+        <summary><svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>تسجيل سريع داخل القائمة (بدون هاتف)</span></summary>
+        <div class="drawer-quick-inner">
+          <form id="drawerRegisterForm">
+            <div id="drawerCredsWrap" style="display:none;">
+              <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label><input type="email" id="drawerEmail" placeholder="example@mail.com" autocomplete="email" /></div>
+              <div class="field"><label>كلمة المرور (6 أحرف+) <span class="req">*</span></label><input type="password" id="drawerPassword" minlength="6" placeholder="••••••••" autocomplete="new-password" /></div>
+            </div>
+            <div class="field"><label>الاسم الكامل <span class="req">*</span></label><input type="text" id="drawerName" required maxlength="80" placeholder="مثال: محمد بن علي" /></div>
+            <div class="field"><label>نوع المهنة <span class="req">*</span></label><input type="text" id="drawerProfession" list="professionSuggestions" required maxlength="60" placeholder="سباك، مساعد، طبيب..." /></div>
+            <div class="field"><label>الولاية (69) <span class="req">*</span></label><select id="drawerWilaya" class="wilaya-select" required></select></div>
+            <button type="submit" class="grad-btn" style="width:100%;">حفظ وتسجيل مجاناً</button>
+          </form>
+        </div>
+      </details>
+      <div class="drawer-status" id="connectionStatus">وضع التشغيل: عرض تجريبي محلي</div>
+    </div>
+  </aside>
+
+  <div class="modal" id="authModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="authModalTitle">التسجيل وحساب الحرفي (مجاني)</h3>
+        <button type="button" class="close-x" data-close="authModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="notice-box">
+          <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>لحماية خصوصيتك وبقاء التواصل عبر المنصة، لا توجد خانة رقم هاتف في التسجيل. يمكنك تبادل الرقم داخل المحادثة الخاصة فقط إن رغبت.</span>
+        </div>
+        <div class="tabs" id="authTabs" style="display:none;">
+          <button type="button" class="tab-btn active" id="tabRegisterBtn">إنشاء حساب جديد</button>
+          <button type="button" class="tab-btn" id="tabLoginBtn">تسجيل الدخول</button>
+        </div>
+        <form id="loginForm" style="display:none;">
+          <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label><input type="email" id="loginEmail" required placeholder="example@mail.com" autocomplete="email" /></div>
+          <div class="field"><label>كلمة المرور <span class="req">*</span></label><input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password" /></div>
+          <button type="submit" class="grad-btn" style="width:100%;">دخول إلى حسابي</button>
+        </form>
+        <form id="profileForm">
+          <div id="signupCredsWrap" style="display:none;">
+            <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label><input type="email" id="signupEmail" placeholder="example@mail.com" autocomplete="email" /></div>
+            <div class="field"><label>كلمة المرور (6 أحرف على الأقل) <span class="req">*</span></label><input type="password" id="signupPassword" minlength="6" placeholder="••••••••" autocomplete="new-password" /></div>
+          </div>
+          <div class="field"><label>الاسم الكامل <span class="req">*</span></label><input type="text" id="profFormName" required maxlength="80" placeholder="أدخل اسمك الكامل" /></div>
+          <div class="field"><label>نوع المهنة <span class="req">* (إجباري)</span></label><input type="text" id="profFormProfession" list="professionSuggestions" required maxlength="60" placeholder="مثال: مساعد / عامل يومي، كهربائي، بناء..." /></div>
+          <div class="field"><label>الولاية (69 ولاية) <span class="req">* (إجباري)</span></label><select id="profFormWilaya" class="wilaya-select" required></select></div>
+          <div class="field"><label>نبذة مختصرة عن خبرتك (اختياري — يُمنع وضع رقم هاتف هنا)</label><textarea id="profFormBio" rows="2" maxlength="300" placeholder="خبرة 5 سنوات، عمل متقن، تنقل داخل الولاية..."></textarea></div>
+          <div class="field" id="profAvailWrap" style="display:none;">
+            <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer;"><input type="checkbox" id="profFormAvailable" checked style="width:auto;" /><span>أنا متاح حالياً لاستقبال طلبات العمل</span></label>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="submit" class="grad-btn" id="profFormSubmitBtn" style="flex:1;">إتمام التسجيل المجاني</button>
+            <button type="button" class="btn-sm danger" id="logoutBtn" style="display:none;">تسجيل الخروج</button>
+            <button type="button" class="btn-sm danger" id="deleteAccountBtn" style="display:none;">حذف حسابي</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="inboxModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>صندوق الرسائل الواردة</h3><button type="button" class="close-x" data-close="inboxModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body" id="inboxList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="profileModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3 id="profileModalTitle">الملف المهني</h3>
+        <button type="button" class="close-x" id="closeProfileModalBtn" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-top">
+          <div class="profile-identity">
+            <div class="avatar-lg" id="profAvatar">م</div>
+            <div>
+              <h2 style="font-size:1.2rem; display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                <span id="profName"></span>
+                <span class="badge blue" id="profVerified" style="display:none;">موثّق</span>
+                <span class="badge gold" id="profFeatured" style="display:none;">مميز</span>
+                <span class="badge ok" id="profAvail">متاح للعمل</span>
+              </h2>
+              <div style="font-size:0.9rem; color:var(--muted);" id="profMeta"></div>
+              <div style="font-size:0.84rem; color:#d97706; font-weight:700;" id="profRatingAvg"></div>
+              <div style="font-size:0.87rem; margin-top:0.2rem;" id="profBio"></div>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button type="button" class="btn-sm" id="profSaveBtn">حفظ</button>
+            <button type="button" class="btn-sm primary" id="profVideoBtn"><svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg><span>مكالمة فيديو</span></button>
+            <button type="button" class="btn-sm danger" id="profReportBtn"><svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg><span>إبلاغ</span></button>
+          </div>
+        </div>
+        <div class="notice-box" style="margin-bottom:0.65rem;">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>التواصل داخل المنصة فقط (نص، صور المشروع، رسالة صوتية، فيديو). يمكن تبادل رقم الهاتف داخل هذه المحادثة عند الاتفاق.</span>
+        </div>
+        <h4 style="font-size:0.96rem;" id="privateChatHeading">الرسائل المباشرة</h4>
+        <div class="chat-box">
+          <div class="chat-messages" id="privateMessages"></div>
+          <div class="chat-composer">
+            <input type="text" id="privateMsgInput" maxlength="1000" placeholder="اكتب رسالتك لصاحب الحرفة..." />
+            <label class="icon-action" title="إرسال صورة للمشروع (حد أقصى 5MB)">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <input type="file" id="privateImageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <button type="button" class="icon-action" id="recordVoiceBtn" title="تسجيل رسالة صوتية (Vocal)" aria-label="تسجيل رسالة صوتية">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            </button>
+            <button type="button" class="btn-sm primary" id="sendPrivateMsgBtn">
+              <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              <span>إرسال</span>
+            </button>
+          </div>
+        </div>
+        <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+            <strong style="font-size:0.88rem;">تقييم الحرفي:</strong>
+            <select id="reviewRating" style="padding:0.35rem 0.5rem; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink);">
+              <option value="5">5 نجوم (ممتاز)</option><option value="4">4 نجوم (جيد جداً)</option>
+              <option value="3">3 نجوم (جيد)</option><option value="2">2 نجوم (مقبول)</option><option value="1">نجمة واحدة</option>
+            </select>
+            <input type="text" id="reviewComment" maxlength="250" placeholder="تعليق مختصر عن التجربة..." style="flex:1; min-width:140px; padding:0.4rem 0.7rem; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink);" />
+            <button type="button" class="btn-sm primary" id="submitReviewBtn">إرسال التقييم</button>
+          </div>
+          <div class="reviews-list" id="reviewsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="groupChatModal">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <h3>دردشة الـ 10 (نص وصور فقط — تُحذف عند الإغلاق)</h3>
+        <button type="button" class="close-x" id="closeGroupChatBtn" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="groupNickname" maxlength="30" placeholder="اسمك داخل الغرفة" style="padding:0.45rem 0.75rem; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--ink); width:145px;" />
+            <input type="text" id="newRoomName" maxlength="30" placeholder="اسم غرفة جديدة..." style="padding:0.45rem 0.75rem; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--ink); width:145px;" />
+            <button type="button" class="btn-sm primary" id="createRoomBtn">+ إنشاء غرفة</button>
+            <button type="button" class="btn-sm" id="copyRoomLinkBtn">نسخ رابط الدعوة</button>
+            <button type="button" class="btn-sm danger" id="reportRoomBtn">إبلاغ عن الغرفة</button>
+          </div>
+          <span class="badge blue" id="roomCapacityBadge">السعة: 1 / 10</span>
+        </div>
+        <div class="rooms-bar" id="roomsBar"></div>
+        <div class="chat-box">
+          <div class="chat-messages" id="groupMessages"></div>
+          <div class="chat-composer">
+            <input type="text" id="groupMsgInput" maxlength="600" placeholder="اكتب رسالة (نص وصور فقط — لا تُخزن على الخادم)..." />
+            <label class="icon-action" title="إرسال صورة مضغوطة">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              <input type="file" id="groupImageInput" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <button type="button" class="btn-sm primary" id="sendGroupMsgBtn">إرسال</button>
+          </div>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:0.5rem;">كل مستخدم يمكنه إنشاء غرفة ودعوة حتى 10 أشخاص، وتُمسح الرسائل تلقائياً عند إغلاق الجلسة دون تحميل قاعدة البيانات.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="savedModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>الحرفيون المحفوظون</h3><button type="button" class="close-x" data-close="savedModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body" id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="reportModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>إرسال بلاغ أو شكوى للإدارة</h3><button type="button" class="close-x" data-close="reportModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body">
+        <form id="reportForm">
+          <div class="field"><label>معلومات عن المبلَّغ عنه (اختياري)</label><input type="text" id="reportTarget" maxlength="100" placeholder="الاسم أو المهنة أو اسم الغرفة" /></div>
+          <div class="field"><label>وسيلة تواصل معك (اختياري)</label><input type="text" id="reportContact" maxlength="100" placeholder="بريد إلكتروني أو حسابك" /></div>
+          <div class="field"><label>سبب البلاغ <span class="req">*</span></label><textarea id="reportReason" rows="3" maxlength="500" required placeholder="اشرح المشكلة بوضوح..."></textarea></div>
+          <button type="submit" class="btn-sm danger" style="width:100%; justify-content:center; padding:0.7rem;">إرسال البلاغ</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="privacyModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>سياسة الخصوصية وإخلاء المسؤولية</h3><button type="button" class="close-x" data-close="privacyModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body" style="font-size:0.92rem; display:grid; gap:0.75rem;">
+        <p><strong>1. البيانات المجموعة:</strong> نطلب من الحرفي الاسم، المهنة، والولاية فقط. لا نطلب ولا نعرض أرقام الهواتف في الملفات العامة لحماية الخصوصية ومنع الإزعاج.</p>
+        <p><strong>2. المحادثات والمراقبة:</strong> تُحفظ الرسائل الخاصة لتسليمها بين الطرفين، ويحق للإدارة المخولة مراجعة المحادثات والبلاغات (الخاصة وغرف الـ 10 النشطة أثناء البث) عند الحاجة لمنع الاحتيال أو الإساءة وحماية المستخدمين.</p>
+        <p><strong>3. غرف دردشة الـ 10:</strong> رسائل النص والصور داخل غرف الـ 10 مؤقتة وتُبث مباشرة دون تخزين دائم على الخادم، وتُحذف عند إغلاق الجلسة.</p>
+        <p><strong>4. إخلاء المسؤولية المالية:</strong> موقع «الشامل المهني» وسيط تقني مجاني فقط، ولا يتدخل في الأجور أو الاتفاقيات المالية، وهو بريء تماماً من أي معاملة أو نزاع يقع بين الطرفين.</p>
+        <p><strong>5. حذف البيانات:</strong> يحق لكل مسجّل تعديل أو حذف حسابه في أي وقت من داخل صفحة الحساب أو عبر مراسلة الإدارة.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="adminModal">
+    <div class="modal-card wide">
+      <div class="modal-head"><h3>لوحة تحكم المالك (خاصة وسرية)</h3><button type="button" class="close-x" id="closeAdminModalBtn" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+      <div class="modal-body">
+        <div id="adminNotConfigured" style="display:none;" class="notice-box"><span>لوحة المالك محمية ولا تعمل قبل ربط Supabase (`SUPABASE_URL` و `SUPABASE_ANON_KEY`) وترقية حسابك إلى `role = 'admin'`.</span></div>
+        <div id="adminLoginBox">
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.7rem;">هذه اللوحة لا تظهر للعامة ولا للمسجلين، ومحمية بسياسات أمان Supabase (RLS) لحساب المالك فقط.</p>
+          <form id="adminLoginForm" style="max-width:360px;">
+            <div class="field"><label>البريد الإلكتروني</label><input type="email" id="adminEmail" required autocomplete="email" /></div>
+            <div class="field"><label>كلمة المرور</label><input type="password" id="adminPassword" required autocomplete="current-password" /></div>
+            <button type="submit" class="grad-btn">دخول المالك</button>
+          </form>
+        </div>
+        <div id="adminDashboard" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; flex-wrap:wrap; gap:0.5rem;">
+            <strong>لوحة تحكم المالك — صلاحيات كاملة</strong>
+            <div style="display:flex; gap:0.4rem;"><button type="button" class="btn-sm" id="adminRefreshBtn">تحديث البيانات</button><button type="button" class="btn-sm danger" id="adminLogoutBtn">خروج آمن</button></div>
+          </div>
+          <div class="admin-stats">
+            <div class="admin-stat-box"><strong id="admTotalUsers">0</strong><span>إجمالي المسجلين</span></div>
+            <div class="admin-stat-box"><strong id="admBannedUsers">0</strong><span>حسابات محظورة</span></div>
+            <div class="admin-stat-box"><strong id="admOpenReports">0</strong><span>بلاغات مفتوحة</span></div>
+            <div class="admin-stat-box"><strong id="admActiveRooms">0</strong><span>غرف 10 نشطة</span></div>
+          </div>
+          <h4 style="margin-bottom:0.5rem;">أزرار الميزات المستقبلية (مخفية عن الناس حتى تفعّلها)</h4>
+          <div class="admin-grid" id="adminFlags"></div>
+          <h4 style="margin:1rem 0 0.45rem;">إعلان عام في أعلى الموقع</h4>
+          <div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <input type="text" id="adminAnnouncementInput" maxlength="220" placeholder="اكتب إعلاناً يظهر لجميع الزوار..." style="flex:1; min-width:200px; padding:0.55rem; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink);" />
+            <button type="button" class="btn-sm primary" id="saveAnnouncementBtn">نشر</button>
+            <button type="button" class="btn-sm" id="clearAnnouncementBtn">إخفاء</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.45rem;">
+            <h4>إدارة المسجلين</h4>
+            <input type="text" id="adminSearchInput" placeholder="بحث بالاسم أو المهنة..." style="padding:0.4rem 0.7rem; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink); font-size:0.84rem;" />
+          </div>
+          <div class="table-wrap" style="margin-bottom:1rem;">
+            <table><thead><tr><th>الاسم</th><th>المهنة</th><th>الولاية</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="adminProfilesTable"></tbody></table>
+          </div>
+          <h4 style="margin-bottom:0.45rem;">مراقبة غرف الـ 10 النشطة (مباشر بدون تخزين دائم)</h4>
+          <div class="rooms-bar" id="adminLiveRoomsBar"></div>
+          <div id="adminLiveRoomFeed" style="max-height:150px; overflow-y:auto; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:0.7rem; font-size:0.82rem; margin-bottom:1rem;">اختر غرفة نشطة أعلاه لمراقبة بثها المباشر.</div>
+          <h4 style="margin-bottom:0.45rem;">آخر المحادثات الخاصة المسجّلة</h4>
+          <div id="adminChatsLog" style="max-height:190px; overflow-y:auto; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:0.75rem; font-size:0.83rem; display:grid; gap:0.4rem;"></div>
+          <h4 style="margin:1rem 0 0.45rem;">البلاغات الواردة</h4>
+          <div id="adminReportsLog" style="max-height:190px; overflow-y:auto; background:rgba(220,38,38,0.06); border:1px solid rgba(220,38,38,0.28); border-radius:12px; padding:0.75rem; font-size:0.83rem; display:grid; gap:0.45rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <div class="footer-mission" id="missionSection">
+        <strong style="color:#99f6e4; display:block; margin-bottom:0.35rem;">رسالة «الشامل المهني» وإخلاء المسؤولية:</strong>
+        هذا الموقع مبادرة جزائرية تهدف إلى تسهيل التلاقي بين الباحثين عن العمل والحرفيين والمساعدين اليوميين وأصحاب الخدمات في جميع ولايات الجزائر الـ 69.
+        <strong>التسجيل والاستخدام مجاني تماماً.</strong>
+        يُخلي موقع «الشامل المهني» مسؤوليته الكاملة عن أي معاملات مالية أو اتفاقات أو خلافات تقع بين الطرفين، ودوره يقتصر على التوصيل التقني المباشر فقط.
+      </div>
+      <div class="quran-box">
+        <h4>تذكير بالله للطرفين: الظلم والغش وبخس حق العامل مسؤولية عظيمة يوم القيامة</h4>
+        <p class="ayah">﴿وَيْلٌ لِّلْمُطَفِّفِينَ ۝ الَّذِينَ إِذَا اكْتَالُوا عَلَى النَّاسِ يَسْتَوْفُونَ ۝ وَإِذَا كَالُوهُمْ أَوْ وَزَنُوهُمْ يُخْسِرُونَ﴾<br /><small>سورة المطففين (1–3)</small></p>
+        <p class="ayah">﴿يَا أَيُّهَا الَّذِينَ آمَنُوا لَا تَأْكُلُوا أَمْوَالَكُم بَيْنَكُم بِالْبَاطِلِ إِلَّا أَن تَكُونَ تِجَارَةً عَن تَرَاضٍ مِّنكُمْ﴾<br /><small>سورة النساء (29)</small></p>
+        <p class="ayah" style="margin-bottom:0;">﴿وَلَا تَبْخَسُوا النَّاسَ أَشْيَاءَهُمْ وَلَا تَعْثَوْا فِي الْأَرْضِ مُفْسِدِينَ﴾<br /><small>سورة هود (85)</small></p>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="footerYear"></span> الشامل المهني — جميع الحقوق محفوظة</span>
+        <span id="todayDate"></span>
+        <button type="button" style="color:#99f6e4; font-weight:700;" id="footerPrivacyBtn">سياسة الخصوصية</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const SUPABASE_URL = "";
+      const SUPABASE_ANON_KEY = "";
+      const useSupabase = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+      const sb = useSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+      const MAX_IMAGE_RAW_BYTES = 5 * 1024 * 1024;
+      const MAX_GROUP_USERS = 10;
+      const DEFAULT_ROOMS = ["غرفة عامة #1"];
+      if (useSupabase) document.getElementById("connectionStatus").textContent = "متصل مباشرة بقاعدة بيانات Supabase";
+
+      const WILAYAS = [
+        "أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة",
+        "تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة",
+        "سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة",
+        "وهران","البيض","إيليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة",
+        "سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار",
+        "أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة",
+        "أفلو","بريكة","القنطرة","بئر العاتر","العريشة","قصر الشلالة","عين وسارة","مسعد","قصر البخاري","بوسعادة","الأبيض سيدي الشيخ"
+      ];
+
+      function wilayaLabel(code) { const i = Number(code); return `${String(i).padStart(2, "0")} - ${WILAYAS[i - 1] || "غير محدد"}`; }
+      function populateWilayas() {
+        const frag = document.createDocumentFragment();
+        const def = document.createElement("option"); def.value = ""; def.textContent = `اختر الولاية (${WILAYAS.length})`; frag.appendChild(def);
+        WILAYAS.forEach((n, i) => { const o = document.createElement("option"); o.value = String(i + 1); o.textContent = wilayaLabel(i + 1); frag.appendChild(o); });
+        document.querySelectorAll("#searchWilaya, .wilaya-select").forEach(s => { s.innerHTML = ""; s.appendChild(frag.cloneNode(true)); });
+      }
+      populateWilayas();
+
+      function normalizeArabic(s) {
+        return String(s || "").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+          .replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/\s+/g, " ").trim();
+      }
+      function isSafeMediaUrl(url) {
+        if (typeof url !== "string" || !url) return false;
+        if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(url)) return true;
+        if (/^data:audio\/(webm|mp4|ogg|mpeg|wav|aac)(;[a-zA-Z0-9=.,\- ]*)?;base64,[A-Za-z0-9+/=]+$/.test(url)) return true;
+        return /^https:\/\//.test(url);
+      }
+      function containsPhonePattern(text) {
+        const cleaned = String(text || "").replace(/[\s\-./()]/g, "");
+        return /(?:0[567]\d{8}|\+?213[567]\d{8})/.test(cleaned);
+      }
+      function randomToken() {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        const bytes = new Uint8Array(16); window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+      }
+      function showToast(msg) {
+        const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show");
+        clearTimeout(window.__shamilToastTimer);
+        window.__shamilToastTimer = setTimeout(() => el.classList.remove("show"), 2900);
+      }
+      function safeLocalRead(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+      function safeLocalWrite(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { showToast("تنبيه: مساحة التخزين المؤقت ممتلئة."); return false; } }
+      function formatTime(v) { const d = v ? new Date(v) : new Date(); return Number.isNaN(d.getTime()) ? "" : d.toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" }); }
+      function compressImageFile(file, maxWidth = 760, quality = 0.72) {
+        return new Promise((resolve, reject) => {
+          if (!file || !/^image\/(png|jpeg|webp|gif)$/.test(file.type)) return reject(new Error("يرجى اختيار ملف صورة صالح."));
+          if (file.size > MAX_IMAGE_RAW_BYTES) return reject(new Error("حجم الصورة كبير جداً (الحد الأقصى 5MB)."));
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("تعذرت قراءة الصورة."));
+          reader.onload = () => {
+            const img = new Image(); img.onerror = () => reject(new Error("ملف الصورة غير صالح."));
+            img.onload = () => {
+              const scale = Math.min(1, maxWidth / img.width);
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob(blob => resolve({ dataUrl: canvas.toDataURL("image/jpeg", quality), blob }), "image/jpeg", quality);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      function clearElement(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+      function makeBadge(text, variant) { const s = document.createElement("span"); s.className = `badge ${variant}`; s.textContent = text; return s; }
+
+      function applyTheme(dark) {
+        document.body.classList.toggle("dark", Boolean(dark));
+        document.getElementById("themeLabel").textContent = dark ? "تفعيل الوضع النهاري" : "تفعيل الوضع الليلي";
+      }
+      applyTheme(safeLocalRead("shamil_theme_dark", false));
+      document.getElementById("taskToggleTheme").addEventListener("click", () => {
+        const next = !document.body.classList.contains("dark"); applyTheme(next); safeLocalWrite("shamil_theme_dark", next);
+      });
+
+      const DEMO_SEED = [
+        { id: "d1", full_name: "أحمد بوعلام", profession: "سباك", wilaya_code: 16, bio: "خبرة 8 سنوات في الترصيص الصحي والتدفئة المركزية.", is_available: true, is_verified: true, is_featured: false, is_banned: false },
+        { id: "d2", full_name: "يوسف منصوري", profession: "سباك", wilaya_code: 16, bio: "تصليح التسربات وتركيب الحمامات بسرعة وإتقان.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d3", full_name: "كريم بن صالح", profession: "مساعد / عامل يومي", wilaya_code: 16, bio: "عامل يومي جاهز للعمل في الورشات والمصانع.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d4", full_name: "سفيان حداد", profession: "كهربائي", wilaya_code: 31, bio: "كهرباء معمارية وصناعية وكشف الأعطال.", is_available: true, is_verified: true, is_featured: false, is_banned: false },
+        { id: "d5", full_name: "د. أمين زروقي", profession: "طبيب منزلي", wilaya_code: 16, bio: "زيارات طبية منزلية داخل الجزائر العاصمة.", is_available: true, is_verified: true, is_featured: false, is_banned: false },
+        { id: "d6", full_name: "بلال قاسمي", profession: "بناء", wilaya_code: 25, bio: "أشغال البناء والسيراميك والترميم.", is_available: false, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d7", full_name: "رضوان شريف", profession: "مساعد / عامل يومي", wilaya_code: 31, bio: "نقل بضائع ومساعدة يومية للمخازن والمصانع.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d8", full_name: "نصر الدين لعموري", profession: "سباك", wilaya_code: 16, bio: "تركيب خزانات المياه والمضخات.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d9", full_name: "وليد مزيان", profession: "سباك", wilaya_code: 16, bio: "متوفر في الفترة المسائية (تواصل عبر الرسائل).", is_available: false, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d10", full_name: "توفيق عيساوي", profession: "سباك", wilaya_code: 16, bio: "تصليح السخانات والشوفاج.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d11", full_name: "فريد بن يحيى", profession: "سباك", wilaya_code: 16, bio: "أشغال الترصيص للمقاهي والمطاعم.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d12", full_name: "حمزة داود", profession: "سباك", wilaya_code: 16, bio: "خدمة طوارئ وصيانة داخل الولاية.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d13", full_name: "عمر بن عمر", profession: "كهربائي", wilaya_code: 68, bio: "تمديدات كهربائية منزلية في بوسعادة وضواحيها.", is_available: true, is_verified: false, is_featured: false, is_banned: false },
+        { id: "d14", full_name: "ياسين بن ناصر", profession: "نجار", wilaya_code: 59, bio: "أشغال النجارة والأثاث المنزلي في أفلو.", is_available: true, is_verified: false, is_featured: false, is_banned: false }
+      ];
+      const DEFAULT_FLAGS = [
+        { key: "subscriptions_enabled", enabled: false, label_ar: "الاشتراكات المدفوعة" },
+        { key: "featured_listings_enabled", enabled: false, label_ar: "الظهور في أعلى القائمة (مدفوع)" },
+        { key: "verified_badges_enabled", enabled: false, label_ar: "شارات التوثيق المدفوعة" },
+        { key: "ads_banner_enabled", enabled: false, label_ar: "إعلانات الموقع" },
+        { key: "video_calls_enabled", enabled: true, label_ar: "مكالمات الفيديو في الخاص" }
+      ];
+
+      const state = {
+        profiles: useSupabase ? [] : safeLocalRead("shamil_v3_profiles", DEMO_SEED),
+        savedIds: useSupabase ? [] : safeLocalRead("shamil_v3_saved", []),
+        privateChats: useSupabase ? {} : safeLocalRead("shamil_v3_private_chats", {}),
+        reviews: useSupabase ? {} : safeLocalRead("shamil_v3_reviews", {}),
+        reports: useSupabase ? [] : safeLocalRead("shamil_v3_reports", []),
+        flags: useSupabase ? DEFAULT_FLAGS : safeLocalRead("shamil_v3_flags", DEFAULT_FLAGS),
+        announcement: useSupabase ? "" : (localStorage.getItem("shamil_v3_announcement") || ""),
+        totalProfilesCount: 0, user: null, myProfile: null, activeProfile: null, chatPartnerId: null,
+        adminAuthed: false, adminProfilesCache: [], rooms: { "غرفة عامة #1": { users: 1, messages: [] } },
+        activeRoom: "غرفة عامة #1", lobbyRooms: new Map(), clientKey: randomToken(),
+        groupChannel: null, lobbyChannel: null, privateChannel: null, adminMonitorChannel: null, authTab: "register"
+      };
+
+      function persistDemo() {
+        if (useSupabase) return;
+        safeLocalWrite("shamil_v3_profiles", state.profiles);
+        safeLocalWrite("shamil_v3_saved", state.savedIds);
+        safeLocalWrite("shamil_v3_private_chats", state.privateChats);
+        safeLocalWrite("shamil_v3_reviews", state.reviews);
+        safeLocalWrite("shamil_v3_reports", state.reports);
+        safeLocalWrite("shamil_v3_flags", state.flags);
+        try { localStorage.setItem("shamil_v3_announcement", state.announcement); } catch {}
+      }
+      function getFlag(k) { return Boolean(state.flags.find(f => f.key === k)?.enabled); }
+      function pruneStaleRooms() {
+        const cutoff = Date.now() - 120000;
+        state.lobbyRooms.forEach((meta, name) => { if (meta.ts < cutoff) state.lobbyRooms.delete(name); });
+      }
+      function applyFlagsAndStats() {
+        pruneStaleRooms();
+        document.getElementById("statCraftsmen").textContent = String(useSupabase ? state.totalProfilesCount : state.profiles.filter(p => !p.is_banned).length);
+        document.getElementById("statRooms").textContent = String(useSupabase ? Math.max(1, state.lobbyRooms.size) : Object.keys(state.rooms).length);
+        document.getElementById("adsSlot").classList.toggle("visible", getFlag("ads_banner_enabled"));
+        document.getElementById("subscriptionsTopBtn").style.display = getFlag("subscriptions_enabled") ? "inline-flex" : "none";
+        document.getElementById("profVideoBtn").style.display = getFlag("video_calls_enabled") ? "inline-flex" : "none";
+        const bar = document.getElementById("announcementBar"); bar.textContent = state.announcement; bar.classList.toggle("show", Boolean(state.announcement));
+        const showInbox = useSupabase && Boolean(state.user);
+        document.getElementById("openInboxBtn").style.display = showInbox ? "inline-flex" : "none";
+        document.getElementById("taskOpenInbox").style.display = showInbox ? "flex" : "none";
+        document.getElementById("openAuthBtnLabel").textContent = (useSupabase && state.user) ? "ملفي المهني" : "تسجيل / حساب";
+        document.getElementById("drawerCredsWrap").style.display = (useSupabase && !state.user) ? "block" : "none";
+        document.getElementById("drawerEmail").required = (useSupabase && !state.user);
+        document.getElementById("drawerPassword").required = (useSupabase && !state.user);
+      }
+
+      async function refreshUserProfile() {
+        if (!useSupabase || !state.user) { state.myProfile = null; if (useSupabase) state.savedIds = []; applyFlagsAndStats(); return; }
+        const [{ data: prof }, { data: savedRows }] = await Promise.all([
+          sb.from("profiles").select("id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured,is_banned,role").eq("id", state.user.id).maybeSingle(),
+          sb.from("saved_craftsmen").select("craftsman_id").eq("user_id", state.user.id)
+        ]);
+        state.myProfile = prof || null; state.savedIds = savedRows ? savedRows.map(r => r.craftsman_id) : []; applyFlagsAndStats();
+      }
+      function initRoomLobby() {
+        if (!useSupabase) return;
+        const lobby = sb.channel("shamil:lobby", { config: { broadcast: { self: true } } });
+        lobby.on("broadcast", { event: "room_ping" }, ({ payload }) => {
+          if (!payload?.name) return;
+          state.lobbyRooms.set(String(payload.name).slice(0, 30), { count: Math.min(MAX_GROUP_USERS, Number(payload.count) || 1), ts: Date.now() });
+          if (state.adminAuthed) renderAdminLiveRooms();
+          applyFlagsAndStats();
+        });
+        lobby.subscribe(); state.lobbyChannel = lobby;
+      }
+      function announceRoomInLobby(name, count) {
+        if (!useSupabase || !state.lobbyChannel) return;
+        state.lobbyChannel.send({ type: "broadcast", event: "room_ping", payload: { name, count } });
+      }
+      async function bootstrap() {
+        if (useSupabase) {
+          try {
+            const [cRes, fRes, aRes, sRes] = await Promise.all([
+              sb.from("profiles").select("id", { count: "exact", head: true }).eq("is_banned", false),
+              sb.from("feature_flags").select("key,enabled,label_ar"),
+              sb.from("announcements").select("message").eq("active", true).order("created_at", { ascending: false }).limit(1),
+              sb.auth.getSession()
+            ]);
+            if (!cRes.error && typeof cRes.count === "number") state.totalProfilesCount = cRes.count;
+            if (!fRes.error && fRes.data?.length) state.flags = fRes.data;
+            if (!aRes.error && aRes.data?.[0]) state.announcement = aRes.data[0].message;
+            state.user = sRes.data?.session?.user || null;
+            await refreshUserProfile(); initRoomLobby();
+            sb.auth.onAuthStateChange(async (_e, sess) => { state.user = sess?.user || null; await refreshUserProfile(); if (!state.user) state.adminAuthed = false; });
+          } catch { showToast("تعذر الاتصال بقاعدة البيانات حالياً."); }
+        }
+        applyFlagsAndStats();
+        const invited = new URLSearchParams(window.location.search).get("room");
+        if (invited && invited.trim()) { joinGroupRoom(invited.trim().slice(0, 30)); openModal("groupChatModal"); }
+        if (window.location.hash === "#admin-control") openAdminModal();
+      }
+
+      const searchProfession = document.getElementById("searchProfession");
+      const searchWilaya = document.getElementById("searchWilaya");
+      const searchDropdown = document.getElementById("searchDropdown");
+      const dropdownList = document.getElementById("dropdownList");
+      const dropdownSummary = document.getElementById("dropdownSummary");
+      const rotationTimerEl = document.getElementById("rotationTimer");
+      const timerBarFill = document.getElementById("timerBarFill");
+      let searchMatches = [], rotationOffset = 0, countdownSec = 30, rotationInterval = null, searchDebounce = null, searchRequestId = 0;
+
+      function getCurrentBatch() {
+        if (searchMatches.length <= 10) return searchMatches;
+        const b = []; for (let i = 0; i < 10; i++) b.push(searchMatches[(rotationOffset + i) % searchMatches.length]); return b;
+      }
+      function renderSearchDropdown() {
+        const batch = getCurrentBatch();
+        dropdownSummary.textContent = `المطابقون: ${searchMatches.length} (معروض ${batch.length} كحد أقصى)`;
+        clearElement(dropdownList);
+        if (!batch.length) { const e = document.createElement("div"); e.className = "dropdown-empty"; e.textContent = "لا يوجد مسجلون حالياً بهذه المهنة في هذه الولاية."; dropdownList.appendChild(e); return; }
+        batch.forEach(p => {
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "craft-item";
+          const main = document.createElement("div"); main.className = "craft-main";
+          const av = document.createElement("div"); av.className = "avatar-sm"; av.textContent = (p.full_name || "؟").trim().charAt(0);
+          const tw = document.createElement("div"); const st = document.createElement("strong"); st.appendChild(document.createTextNode(p.full_name || "مستخدم"));
+          if (p.is_featured) st.appendChild(makeBadge("مميز", "gold")); if (p.is_verified) st.appendChild(makeBadge("موثّق", "blue"));
+          const sm = document.createElement("small"); sm.textContent = `${p.profession} • ${wilayaLabel(p.wilaya_code)}`;
+          tw.append(st, sm); main.append(av, tw);
+          btn.append(main, makeBadge(p.is_available !== false ? "متاح" : "مشغول", p.is_available !== false ? "ok" : "busy"));
+          btn.addEventListener("click", () => { searchDropdown.classList.remove("open"); openProfile(p); });
+          dropdownList.appendChild(btn);
+        });
+      }
+      function startRotationTimer() {
+        clearInterval(rotationInterval); countdownSec = 30; timerBarFill.style.width = "100%"; rotationTimerEl.textContent = "30ث";
+        rotationInterval = setInterval(() => {
+          if (!searchDropdown.classList.contains("open")) return;
+          countdownSec -= 1;
+          if (countdownSec <= 0) {
+            countdownSec = 30;
+            if (searchMatches.length > 10) { rotationOffset = (rotationOffset + 10) % searchMatches.length; showToast("تم تجديد قائمة الـ 10 أسماء تلقائياً"); }
+            renderSearchDropdown();
+          }
+          rotationTimerEl.textContent = `${countdownSec}ث`; timerBarFill.style.width = `${(countdownSec / 30) * 100}%`;
+        }, 1000);
+      }
+      async function executeSearch() {
+        const profNorm = normalizeArabic(searchProfession.value), wil = Number(searchWilaya.value);
+        if (!profNorm || !wil) { searchDropdown.classList.remove("open"); clearInterval(rotationInterval); return; }
+        const req = ++searchRequestId; let results = [];
+        if (useSupabase) {
+          const { data, error } = await sb.from("profiles").select("id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured,is_banned")
+            .eq("wilaya_code", wil).eq("is_banned", false).ilike("profession_norm", `%${profNorm.replace(/[%_]/g, "")}%`)
+            .order("is_featured", { ascending: false }).order("is_available", { ascending: false }).limit(200);
+          if (req !== searchRequestId) return;
+          if (error) { showToast("حدث خطأ أثناء البحث."); return; }
+          results = data || [];
+        } else {
+          results = state.profiles.filter(p => !p.is_banned && Number(p.wilaya_code) === wil && normalizeArabic(p.profession).includes(profNorm))
+            .sort((a, b) => (b.is_featured ? 1 : 0) - (a.is_featured ? 1 : 0) || ((b.is_available !== false) ? 1 : 0) - ((a.is_available !== false) ? 1 : 0));
+        }
+        searchMatches = results; rotationOffset = 0; searchDropdown.classList.add("open"); renderSearchDropdown(); startRotationTimer();
+      }
+      searchProfession.addEventListener("input", () => { clearTimeout(searchDebounce); searchDebounce = setTimeout(executeSearch, 200); });
+      searchWilaya.addEventListener("change", executeSearch);
+      document.addEventListener("click", (e) => { if (!document.getElementById("searchWrap").contains(e.target)) searchDropdown.classList.remove("open"); });
+
+      async function saveProfilePayload({ full_name, profession, wilaya_code, bio, is_available, email, password, onDone }) {
+        if (!full_name || !profession || !wilaya_code) { showToast("يرجى ملء الاسم، المهنة، والولاية."); return false; }
+        if (containsPhonePattern(bio) || containsPhonePattern(full_name)) { showToast("يُمنع وضع رقم هاتف في الملف العام."); return false; }
+        if (useSupabase) {
+          let uid = state.user?.id;
+          if (!uid) {
+            if (!email || !password) { showToast("أدخل البريد الإلكتروني وكلمة المرور."); return false; }
+            const { data: aData, error: aErr } = await sb.auth.signUp({ email, password });
+            if (aErr) { showToast("خطأ في إنشاء الحساب: " + aErr.message); return false; }
+            uid = aData.user?.id;
+            if (!aData.session) { showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتفعيله."); if (onDone) onDone(); return true; }
+            state.user = aData.user;
+          }
+          const { error } = await sb.from("profiles").upsert({ id: uid, full_name, profession, profession_norm: normalizeArabic(profession), wilaya_code, bio: bio || "متاح للعمل داخل الولاية.", is_available });
+          if (error) { showToast("تعذر حفظ الملف: " + error.message); return false; }
+          const { count } = await sb.from("profiles").select("id", { count: "exact", head: true }).eq("is_banned", false);
+          if (typeof count === "number") state.totalProfilesCount = count;
+          await refreshUserProfile();
+        } else {
+          state.profiles.unshift({ id: "u_" + randomToken().slice(0, 8), full_name, profession, wilaya_code, bio: bio || "متاح للعمل داخل الولاية.", is_available, is_verified: false, is_featured: false, is_banned: false });
+          persistDemo(); applyFlagsAndStats();
+        }
+        if (onDone) onDone(); showToast(`تم حفظ ملف "${full_name}" بنجاح!`); return true;
+      }
+
+      function configureAuthModal() {
+        const logged = useSupabase && Boolean(state.user);
+        const tabs = document.getElementById("authTabs"), loginForm = document.getElementById("loginForm"), profileForm = document.getElementById("profileForm");
+        const credsWrap = document.getElementById("signupCredsWrap"), availWrap = document.getElementById("profAvailWrap");
+        const logoutBtn = document.getElementById("logoutBtn"), delBtn = document.getElementById("deleteAccountBtn");
+        const submitBtn = document.getElementById("profFormSubmitBtn"), title = document.getElementById("authModalTitle");
+        if (logged) {
+          title.textContent = "تعديل ملفي المهني"; tabs.style.display = "none"; loginForm.style.display = "none"; profileForm.style.display = "block";
+          credsWrap.style.display = "none"; document.getElementById("signupEmail").required = false; document.getElementById("signupPassword").required = false;
+          availWrap.style.display = "block"; logoutBtn.style.display = "inline-flex"; delBtn.style.display = "inline-flex"; submitBtn.textContent = "حفظ التعديلات";
+          document.getElementById("profFormName").value = state.myProfile?.full_name || "";
+          document.getElementById("profFormProfession").value = state.myProfile?.profession || "";
+          document.getElementById("profFormWilaya").value = state.myProfile?.wilaya_code ? String(state.myProfile.wilaya_code) : "";
+          document.getElementById("profFormBio").value = state.myProfile?.bio || "";
+          document.getElementById("profFormAvailable").checked = state.myProfile?.is_available !== false;
+        } else if (useSupabase) {
+          tabs.style.display = "flex"; logoutBtn.style.display = "none"; delBtn.style.display = "none"; availWrap.style.display = "none";
+          const isLogin = state.authTab === "login";
+          title.textContent = isLogin ? "تسجيل الدخول" : "إنشاء حساب حرفي جديد (مجاني)";
+          loginForm.style.display = isLogin ? "block" : "none"; profileForm.style.display = isLogin ? "none" : "block";
+          credsWrap.style.display = isLogin ? "none" : "block";
+          document.getElementById("signupEmail").required = !isLogin; document.getElementById("signupPassword").required = !isLogin;
+          submitBtn.textContent = "إنشاء الحساب وحفظ الملف";
+          document.getElementById("tabLoginBtn").classList.toggle("active", isLogin);
+          document.getElementById("tabRegisterBtn").classList.toggle("active", !isLogin);
+        } else {
+          title.textContent = "تسجيل حرفي / عامل (وضع تجريبي)"; tabs.style.display = "none"; loginForm.style.display = "none"; profileForm.style.display = "block";
+          credsWrap.style.display = "none"; availWrap.style.display = "block"; logoutBtn.style.display = "none"; delBtn.style.display = "none"; submitBtn.textContent = "إتمام التسجيل المجاني";
+        }
+      }
+      document.getElementById("tabRegisterBtn").addEventListener("click", () => { state.authTab = "register"; configureAuthModal(); });
+      document.getElementById("tabLoginBtn").addEventListener("click", () => { state.authTab = "login"; configureAuthModal(); });
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); if (!useSupabase) return;
+        const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("loginEmail").value.trim(), password: document.getElementById("loginPassword").value });
+        if (error) { showToast("خطأ في الدخول: " + error.message); return; }
+        state.user = data.user; await refreshUserProfile(); e.target.reset(); closeModal("authModal"); showToast("أهلاً بعودتك!");
+      });
+      document.getElementById("profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); const btn = document.getElementById("profFormSubmitBtn"); btn.disabled = true;
+        try {
+          await saveProfilePayload({
+            full_name: document.getElementById("profFormName").value.trim(), profession: document.getElementById("profFormProfession").value.trim(),
+            wilaya_code: Number(document.getElementById("profFormWilaya").value), bio: document.getElementById("profFormBio").value.trim(),
+            is_available: document.getElementById("profFormAvailable").checked, email: document.getElementById("signupEmail").value.trim(),
+            password: document.getElementById("signupPassword").value, onDone: () => { e.target.reset(); closeModal("authModal"); }
+          });
+        } finally { btn.disabled = false; }
+      });
+      document.getElementById("drawerRegisterForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await saveProfilePayload({
+          full_name: document.getElementById("drawerName").value.trim(), profession: document.getElementById("drawerProfession").value.trim(),
+          wilaya_code: Number(document.getElementById("drawerWilaya").value), bio: "", is_available: true,
+          email: document.getElementById("drawerEmail").value.trim(), password: document.getElementById("drawerPassword").value,
+          onDone: () => { e.target.reset(); closeDrawer(); }
+        });
+      });
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (useSupabase) await sb.auth.signOut();
+        state.user = null; state.myProfile = null; if (useSupabase) state.savedIds = []; state.adminAuthed = false;
+        applyFlagsAndStats(); closeModal("authModal"); showToast("تم تسجيل الخروج بنجاح.");
+      });
+      document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+        if (!useSupabase || !state.user) return;
+        if (!confirm("هل أنت متأكد من حذف حسابك نهائياً؟ لا يمكن التراجع عن هذا الإجراء.")) return;
+        const { error } = await sb.rpc("delete_my_account");
+        if (error) { showToast("تعذر حذف الحساب: " + error.message); return; }
+        await sb.auth.signOut(); state.user = null; state.myProfile = null; state.savedIds = [];
+        applyFlagsAndStats(); closeModal("authModal"); showToast("تم حذف حسابك وبياناتك بنجاح.");
+      });
+
+      let mediaRecorder = null, voiceStream = null, voiceChunks = [], voiceCanceled = false;
+      const recordBtn = document.getElementById("recordVoiceBtn");
+      function stopVoiceRecording(cancel = false) {
+        voiceCanceled = cancel;
+        if (mediaRecorder && mediaRecorder.state === "recording") { try { mediaRecorder.stop(); } catch {} }
+        if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+        recordBtn.classList.remove("recording"); recordBtn.title = "تسجيل رسالة صوتية (Vocal)";
+      }
+      async function uploadChatMedia(blob, ext, contentType) {
+        const path = `${state.user.id}/${randomToken()}.${ext}`;
+        const { error } = await sb.storage.from("chat-media").upload(path, blob, { contentType, upsert: false });
+        if (error) throw error; return path;
+      }
+      async function resolveMediaUrl(mediaRef) {
+        if (!mediaRef) return ""; if (isSafeMediaUrl(mediaRef)) return mediaRef;
+        if (useSupabase && !mediaRef.startsWith("data:") && !mediaRef.startsWith("http")) {
+          const { data, error } = await sb.storage.from("chat-media").createSignedUrl(mediaRef, 3600);
+          if (!error && data?.signedUrl && isSafeMediaUrl(data.signedUrl)) return data.signedUrl;
+        }
+        return "";
+      }
+      function renderMessageElement(m, showSender = false) {
+        const wrap = document.createElement("div"); wrap.className = `msg ${m.me ? "me" : "them"}`;
+        if (showSender && m.sender) { const s = document.createElement("span"); s.className = "msg-sender"; s.textContent = m.sender; wrap.appendChild(s); }
+        if (m.type === "text") wrap.appendChild(document.createTextNode(m.body || ""));
+        else if (m.type === "image") { if (m.body) wrap.appendChild(document.createTextNode(m.body)); if (isSafeMediaUrl(m.media)) { const i = document.createElement("img"); i.src = m.media; i.alt = "صورة"; i.loading = "lazy"; wrap.appendChild(i); } }
+        else if (m.type === "voice") { wrap.appendChild(document.createTextNode("رسالة صوتية:")); if (isSafeMediaUrl(m.media)) { const a = document.createElement("audio"); a.controls = true; a.src = m.media; wrap.appendChild(a); } }
+        if (m.time) { const mt = document.createElement("span"); mt.className = "msg-meta"; mt.textContent = m.time; wrap.appendChild(mt); }
+        return wrap;
+      }
+      async function loadAndRenderPrivateMessages() {
+        const box = document.getElementById("privateMessages"); clearElement(box); if (!state.activeProfile) return;
+        let list = [];
+        if (useSupabase) {
+          if (!state.user) { const s = document.createElement("div"); s.className = "msg sys"; s.textContent = "سجّل الدخول بحساب مجاني لبدء محادثة خاصة."; box.appendChild(s); return; }
+          const targetId = state.chatPartnerId || state.activeProfile.id;
+          const { data, error } = await sb.from("private_messages").select("sender_id,receiver_id,msg_type,body,media_url,created_at")
+            .eq("craftsman_id", state.activeProfile.id).or(`and(sender_id.eq.${state.user.id},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${state.user.id})`)
+            .order("created_at", { ascending: true }).limit(100);
+          if (error) { showToast("تعذر تحميل الرسائل."); return; }
+          list = await Promise.all((data || []).map(async r => ({ type: r.msg_type, body: r.body || "", media: r.media_url ? await resolveMediaUrl(r.media_url) : "", me: r.sender_id === state.user.id, time: formatTime(r.created_at) })));
+        } else { list = state.privateChats[state.activeProfile.id] || []; }
+        if (!list.length) { const s = document.createElement("div"); s.className = "msg sys"; s.textContent = "ابدأ المحادثة بنص، صورة، أو رسالة صوتية."; box.appendChild(s); return; }
+        list.forEach(m => box.appendChild(renderMessageElement(m))); box.scrollTop = box.scrollHeight;
+      }
+      function subscribePrivateRealtime() {
+        if (!useSupabase || !state.user || !state.activeProfile) return;
+        if (state.privateChannel) sb.removeChannel(state.privateChannel);
+        state.privateChannel = sb.channel(`pm:${state.activeProfile.id}:${state.user.id}`)
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "private_messages", filter: `craftsman_id=eq.${state.activeProfile.id}` }, () => loadAndRenderPrivateMessages()).subscribe();
+      }
+      async function sendPrivateMessage({ type, body = "", media = "", blob = null, ext = "jpg", contentType = "image/jpeg" }) {
+        if (!state.activeProfile) return;
+        if (useSupabase) {
+          if (!state.user) { showToast("سجّل الدخول أولاً."); state.authTab = "login"; configureAuthModal(); openModal("authModal"); return; }
+          const receiverId = state.chatPartnerId || state.activeProfile.id;
+          if (receiverId === state.user.id) { showToast("لا يمكنك مراسلة نفسك."); return; }
+          try {
+            let media_url = blob ? await uploadChatMedia(blob, ext, contentType) : null;
+            const { error } = await sb.from("private_messages").insert({ craftsman_id: state.activeProfile.id, sender_id: state.user.id, receiver_id: receiverId, msg_type: type, body, media_url });
+            if (error) { showToast("تعذر الإرسال: " + error.message); return; }
+            await loadAndRenderPrivateMessages();
+          } catch (err) { showToast("تعذر رفع المرفق: " + (err.message || "")); }
+          return;
+        }
+        const pid = state.activeProfile.id; if (!state.privateChats[pid]) state.privateChats[pid] = [];
+        state.privateChats[pid].push({ type, body, media, me: true, time: formatTime() }); persistDemo(); loadAndRenderPrivateMessages();
+      }
+      async function loadAndRenderReviews() {
+        const listEl = document.getElementById("reviewsList"), avgEl = document.getElementById("profRatingAvg"); clearElement(listEl); if (!state.activeProfile) return;
+        let items = [];
+        if (useSupabase) { const { data } = await sb.from("reviews").select("author_name,rating,comment,created_at").eq("craftsman_id", state.activeProfile.id).order("created_at", { ascending: false }).limit(30); if (data) items = data; }
+        else items = state.reviews[state.activeProfile.id] || [];
+        if (!items.length) { avgEl.textContent = "لا توجد تقييمات بعد"; return; }
+        const avg = items.reduce((a, r) => a + Number(r.rating || 0), 0) / items.length;
+        avgEl.textContent = `التقييم العام: ${avg.toFixed(1)} / 5 (${items.length} تقييم)`;
+        items.forEach(r => {
+          const it = document.createElement("div"); it.className = "review-item";
+          const hd = document.createElement("div"); hd.style.display = "flex"; hd.style.justifyContent = "space-between";
+          const au = document.createElement("strong"); au.textContent = r.author_name || "عضو";
+          const st = document.createElement("span"); st.className = "review-stars"; st.textContent = `${Math.max(1, Math.min(5, Number(r.rating) || 5))} / 5`;
+          hd.append(au, st); it.appendChild(hd);
+          if (r.comment) { const c = document.createElement("div"); c.textContent = r.comment; it.appendChild(c); }
+          listEl.appendChild(it);
+        });
+      }
+      function updateSaveBtnLabel() { document.getElementById("profSaveBtn").textContent = (state.activeProfile && state.savedIds.includes(state.activeProfile.id)) ? "محفوظ ✓" : "حفظ"; }
+      function openProfile(profile, partnerId = null) {
+        state.activeProfile = profile; state.chatPartnerId = partnerId;
+        document.getElementById("profileModalTitle").textContent = `ملف: ${profile.full_name}`;
+        document.getElementById("profAvatar").textContent = (profile.full_name || "؟").trim().charAt(0);
+        document.getElementById("profName").textContent = profile.full_name;
+        document.getElementById("profMeta").textContent = `${profile.profession} • ${wilayaLabel(profile.wilaya_code)}`;
+        document.getElementById("profBio").textContent = profile.bio || "";
+        document.getElementById("profVerified").style.display = profile.is_verified ? "inline-flex" : "none";
+        document.getElementById("profFeatured").style.display = profile.is_featured ? "inline-flex" : "none";
+        const av = document.getElementById("profAvail"), isAv = profile.is_available !== false;
+        av.textContent = isAv ? "متاح للعمل" : "مشغول حالياً"; av.className = `badge ${isAv ? "ok" : "busy"}`;
+        document.getElementById("privateChatHeading").textContent = partnerId ? "متابعة المحادثة الخاصة" : "الرسائل المباشرة";
+        updateSaveBtnLabel(); loadAndRenderPrivateMessages(); loadAndRenderReviews(); subscribePrivateRealtime(); openModal("profileModal");
+      }
+      function closeProfileModal() {
+        stopVoiceRecording(true);
+        if (useSupabase && state.privateChannel) { sb.removeChannel(state.privateChannel); state.privateChannel = null; }
+        state.chatPartnerId = null; closeModal("profileModal");
+      }
+      document.getElementById("closeProfileModalBtn").addEventListener("click", closeProfileModal);
+      document.getElementById("profSaveBtn").addEventListener("click", async () => {
+        if (!state.activeProfile) return; const cid = state.activeProfile.id, ex = state.savedIds.includes(cid);
+        if (useSupabase) {
+          if (!state.user) { showToast("سجّل الدخول لحفظ الحرفيين."); return; }
+          if (ex) { await sb.from("saved_craftsmen").delete().eq("user_id", state.user.id).eq("craftsman_id", cid); state.savedIds = state.savedIds.filter(x => x !== cid); showToast("تمت الإزالة."); }
+          else { await sb.from("saved_craftsmen").insert({ user_id: state.user.id, craftsman_id: cid }); state.savedIds.push(cid); showToast("تم الحفظ."); }
+        } else {
+          if (ex) { state.savedIds = state.savedIds.filter(x => x !== cid); showToast("تمت الإزالة."); } else { state.savedIds.push(cid); showToast("تم الحفظ."); }
+          persistDemo();
+        }
+        updateSaveBtnLabel();
+      });
+      document.getElementById("profVideoBtn").addEventListener("click", () => {
+        if (!state.activeProfile) return;
+        const url = `https://meet.jit.si/AlShamilMihani-${randomToken().replace(/-/g, "")}`;
+        sendPrivateMessage({ type: "text", body: `رابط مكالمة الفيديو الخاصة: ${url}` });
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+      document.getElementById("profReportBtn").addEventListener("click", () => {
+        if (state.activeProfile) document.getElementById("reportTarget").value = `${state.activeProfile.full_name} (${state.activeProfile.profession})`;
+        openModal("reportModal");
+      });
+      document.getElementById("sendPrivateMsgBtn").addEventListener("click", () => {
+        const inp = document.getElementById("privateMsgInput"); if (!inp.value.trim()) return;
+        sendPrivateMessage({ type: "text", body: inp.value.trim() }); inp.value = "";
+      });
+      document.getElementById("privateMsgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("sendPrivateMsgBtn").click(); } });
+      document.getElementById("privateImageInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+        try { const { dataUrl, blob } = await compressImageFile(f); await sendPrivateMessage({ type: "image", body: "صورة للمشروع", media: dataUrl, blob, ext: "jpg", contentType: "image/jpeg" }); }
+        catch (err) { showToast(err.message || "تعذر إرسال الصورة."); }
+      });
+      recordBtn.addEventListener("click", async () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") { stopVoiceRecording(false); return; }
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { showToast("متصفحك لا يدعم تسجيل الصوت."); return; }
+        try {
+          voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find(m => MediaRecorder.isTypeSupported?.(m)) || "";
+          mediaRecorder = mimeType ? new MediaRecorder(voiceStream, { mimeType }) : new MediaRecorder(voiceStream);
+          voiceChunks = []; voiceCanceled = false;
+          mediaRecorder.ondataavailable = (ev) => { if (ev.data?.size > 0) voiceChunks.push(ev.data); };
+          mediaRecorder.onstop = () => {
+            const actualMime = mediaRecorder.mimeType || mimeType || "audio/webm";
+            const ext = actualMime.includes("mp4") ? "m4a" : (actualMime.includes("ogg") ? "ogg" : "webm");
+            const copy = voiceChunks.slice();
+            if (voiceStream) { voiceStream.getTracks().forEach(t => t.stop()); voiceStream = null; }
+            if (voiceCanceled || !copy.length) return;
+            const blob = new Blob(copy, { type: actualMime });
+            const r = new FileReader(); r.onload = () => sendPrivateMessage({ type: "voice", media: r.result, blob, ext, contentType: actualMime }); r.readAsDataURL(blob);
+          };
+          mediaRecorder.start(); recordBtn.classList.add("recording"); showToast("جارٍ التسجيل... اضغط مجدداً للإرسال");
+        } catch { showToast("يرجى السماح بالوصول إلى الميكروفون."); }
+      });
+      document.getElementById("submitReviewBtn").addEventListener("click", async () => {
+        if (!state.activeProfile) return;
+        const rating = Number(document.getElementById("reviewRating").value), comment = document.getElementById("reviewComment").value.trim();
+        if (useSupabase) {
+          if (!state.user) { showToast("سجّل الدخول لإضافة تقييم."); return; }
+          if (state.user.id === state.activeProfile.id) { showToast("لا يمكنك تقييم نفسك."); return; }
+          const { error } = await sb.from("reviews").insert({ craftsman_id: state.activeProfile.id, author_id: state.user.id, author_name: state.myProfile?.full_name || "عضو", rating, comment });
+          if (error) { showToast("تعذر إرسال التقييم."); return; }
+        } else {
+          const pid = state.activeProfile.id; if (!state.reviews[pid]) state.reviews[pid] = [];
+          state.reviews[pid].unshift({ author_name: "زائر", rating, comment, created_at: new Date().toISOString() }); persistDemo();
+        }
+        document.getElementById("reviewComment").value = ""; await loadAndRenderReviews(); showToast("شكراً لك! تم تسجيل تقييمك.");
+      });
+
+      async function openInboxModal() {
+        const box = document.getElementById("inboxList"); clearElement(box);
+        if (!useSupabase || !state.user) { const e = document.createElement("div"); e.className = "dropdown-empty"; e.textContent = "صندوق الوارد متاح بعد ربط Supabase وتسجيل الدخول."; box.appendChild(e); openModal("inboxModal"); return; }
+        const { data } = await sb.from("private_messages").select("craftsman_id,sender_id,receiver_id,body,msg_type,created_at")
+          .or(`sender_id.eq.${state.user.id},receiver_id.eq.${state.user.id}`).order("created_at", { ascending: false }).limit(100);
+        if (!data?.length) { const e = document.createElement("div"); e.className = "dropdown-empty"; e.textContent = "لا توجد رسائل خاصة بعد."; box.appendChild(e); openModal("inboxModal"); return; }
+        const map = new Map();
+        data.forEach(m => { const pid = m.sender_id === state.user.id ? m.receiver_id : m.sender_id; const k = `${m.craftsman_id}:${pid}`; if (!map.has(k)) map.set(k, { ...m, partnerId: pid }); });
+        const ids = [...new Set([...[...map.values()].map(t => t.craftsman_id), ...[...map.values()].map(t => t.partnerId)])];
+        const { data: profs } = await sb.from("profiles").select("id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured").in("id", ids);
+        const byId = new Map((profs || []).map(p => [p.id, p]));
+        map.forEach(t => {
+          const cProf = byId.get(t.craftsman_id) || state.myProfile, pProf = byId.get(t.partnerId); if (!cProf) return;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "craft-item"; btn.style.borderColor = "var(--border)"; btn.style.marginBottom = "0.4rem";
+          const main = document.createElement("div"); main.className = "craft-main";
+          const av = document.createElement("div"); av.className = "avatar-sm"; const nm = pProf?.full_name || "مستخدم"; av.textContent = nm.charAt(0);
+          const info = document.createElement("div"); const st = document.createElement("strong"); st.textContent = nm;
+          const sm = document.createElement("small"); sm.textContent = t.msg_type === "text" ? (t.body || "") : (t.msg_type === "image" ? "صورة مرفقة" : "رسالة صوتية");
+          info.append(st, sm); main.append(av, info); btn.append(main, makeBadge(formatTime(t.created_at), "blue"));
+          btn.addEventListener("click", () => { closeModal("inboxModal"); openProfile(cProf, t.partnerId); }); box.appendChild(btn);
+        });
+        openModal("inboxModal");
+      }
+
+      function leaveGroupChannel() { if (useSupabase && state.groupChannel) { sb.removeChannel(state.groupChannel); state.groupChannel = null; } }
+      function joinGroupRoom(roomName) {
+        if (!state.rooms[roomName]) state.rooms[roomName] = { users: 1, messages: [] };
+        state.activeRoom = roomName; renderGroupChat(); if (!useSupabase) return;
+        leaveGroupChannel();
+        const ch = sb.channel(`room10:${roomName}`, { config: { broadcast: { self: false }, presence: { key: state.clientKey } } });
+        ch.on("presence", { event: "sync" }, () => {
+          const ps = ch.presenceState(), cnt = Object.keys(ps).length;
+          if (state.rooms[roomName]) state.rooms[roomName].users = Math.max(1, cnt);
+          if (cnt > MAX_GROUP_USERS && !ps[state.clientKey]) { showToast("الغرفة ممتلئة (10 / 10)."); leaveGroupChannel(); return; }
+          announceRoomInLobby(roomName, Math.max(1, cnt)); renderGroupChat();
+        });
+        ch.on("broadcast", { event: "msg" }, ({ payload }) => {
+          if (!payload || !["text", "image"].includes(payload.type)) return;
+          if (payload.type === "image" && !isSafeMediaUrl(payload.media)) return;
+          if (!state.rooms[roomName]) state.rooms[roomName] = { users: 1, messages: [] };
+          state.rooms[roomName].messages.push({ sender: String(payload.sender || "عضو").slice(0, 30), type: payload.type, body: String(payload.body || "").slice(0, 600), media: payload.type === "image" ? payload.media : "", time: formatTime(payload.ts), me: false });
+          if (state.activeRoom === roomName) renderGroupChat();
+        });
+        ch.subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            const ex = Object.keys(ch.presenceState()).length;
+            if (ex >= MAX_GROUP_USERS) { showToast("الغرفة ممتلئة حالياً (10 / 10)."); leaveGroupChannel(); return; }
+            await ch.track({ joined_at: Date.now() }); announceRoomInLobby(roomName, ex + 1);
+          }
+        });
+        state.groupChannel = ch;
+      }
+      function renderGroupChat() {
+        const bar = document.getElementById("roomsBar"); clearElement(bar);
+        Object.keys(state.rooms).forEach(n => {
+          const c = document.createElement("button"); c.type = "button"; c.className = `room-chip ${n === state.activeRoom ? "active" : ""}`;
+          c.textContent = `${n} (${Math.min(MAX_GROUP_USERS, state.rooms[n].users)}/${MAX_GROUP_USERS})`; c.addEventListener("click", () => joinGroupRoom(n)); bar.appendChild(c);
+        });
+        const r = state.rooms[state.activeRoom] || { users: 1, messages: [] };
+        document.getElementById("roomCapacityBadge").textContent = `السعة: ${Math.min(MAX_GROUP_USERS, r.users)} / ${MAX_GROUP_USERS}`;
+        const box = document.getElementById("groupMessages"); clearElement(box);
+        if (!r.messages.length) { const s = document.createElement("div"); s.className = "msg sys"; s.textContent = `مرحباً بك في «${state.activeRoom}» — نص وصور فقط. تُحذف الرسائل عند إغلاق الجلسة.`; box.appendChild(s); }
+        else { r.messages.forEach(m => box.appendChild(renderMessageElement(m, true))); box.scrollTop = box.scrollHeight; }
+        applyFlagsAndStats();
+      }
+      function pushGroupMsg(type, body = "", media = "") {
+        const sender = (document.getElementById("groupNickname").value.trim() || "عضو").slice(0, 30), room = state.rooms[state.activeRoom]; if (!room) return;
+        if (type === "image" && media.length > 220000) { showToast("الصورة كبيرة للبث المباشر — اختر صورة أصغر."); return; }
+        const msg = { sender, type, body: String(body).slice(0, 600), media: type === "image" ? media : "", time: formatTime(), ts: Date.now(), me: true };
+        room.messages.push(msg);
+        if (useSupabase && state.groupChannel) { state.groupChannel.send({ type: "broadcast", event: "msg", payload: { sender: msg.sender, type: msg.type, body: msg.body, media: msg.media, ts: msg.ts } }); announceRoomInLobby(state.activeRoom, room.users); }
+        renderGroupChat();
+      }
+      document.getElementById("createRoomBtn").addEventListener("click", () => {
+        const n = document.getElementById("newRoomName").value.trim().slice(0, 30); if (!n) return;
+        if (!state.rooms[n]) state.rooms[n] = { users: 1, messages: [] };
+        document.getElementById("newRoomName").value = ""; joinGroupRoom(n); showToast(`تم فتح غرفة «${n}»`);
+      });
+      document.getElementById("copyRoomLinkBtn").addEventListener("click", async () => {
+        const url = new URL(window.location.href); url.hash = ""; url.searchParams.set("room", state.activeRoom);
+        try { await navigator.clipboard.writeText(url.toString()); showToast("تم نسخ رابط الدعوة."); } catch { showToast("الرابط: " + url.toString()); }
+      });
+      document.getElementById("reportRoomBtn").addEventListener("click", () => {
+        document.getElementById("reportTarget").value = `غرفة دردشة: ${state.activeRoom}`; openModal("reportModal");
+      });
+      document.getElementById("sendGroupMsgBtn").addEventListener("click", () => {
+        const inp = document.getElementById("groupMsgInput"); if (!inp.value.trim()) return;
+        pushGroupMsg("text", inp.value.trim()); inp.value = "";
+      });
+      document.getElementById("groupMsgInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); document.getElementById("sendGroupMsgBtn").click(); } });
+      document.getElementById("groupImageInput").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0]; e.target.value = ""; if (!f) return;
+        try { const { dataUrl } = await compressImageFile(f, 520, 0.58); pushGroupMsg("image", "", dataUrl); } catch (err) { showToast(err.message || "تعذر إرسال الصورة."); }
+      });
+      function closeAndWipeGroupChat() {
+        Object.keys(state.rooms).forEach(k => { state.rooms[k].messages = []; if (!DEFAULT_ROOMS.includes(k)) delete state.rooms[k]; });
+        state.activeRoom = DEFAULT_ROOMS[0]; leaveGroupChannel();
+        if (document.getElementById("groupChatModal").classList.contains("open")) { closeModal("groupChatModal"); showToast("تم إغلاق الجلسة وحذف رسائل دردشة الـ 10."); }
+        applyFlagsAndStats();
+      }
+      document.getElementById("closeGroupChatBtn").addEventListener("click", closeAndWipeGroupChat);
+      window.addEventListener("beforeunload", () => { leaveGroupChannel(); if (state.adminMonitorChannel && useSupabase) sb.removeChannel(state.adminMonitorChannel); Object.keys(state.rooms).forEach(k => { state.rooms[k].messages = []; }); });
+
+      async function openSavedModal() {
+        const box = document.getElementById("savedList"); clearElement(box); let items = [];
+        if (useSupabase) { if (state.user && state.savedIds.length) { const { data } = await sb.from("profiles").select("id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured").in("id", state.savedIds).eq("is_banned", false); items = data || []; } }
+        else items = state.profiles.filter(p => !p.is_banned && state.savedIds.includes(p.id));
+        if (!items.length) { const e = document.createElement("div"); e.className = "dropdown-empty"; e.textContent = "لا يوجد حرفيون محفوظون بعد."; box.appendChild(e); }
+        else items.forEach(p => {
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "craft-item"; btn.style.borderColor = "var(--border)"; btn.style.marginBottom = "0.45rem";
+          const main = document.createElement("div"); main.className = "craft-main";
+          const av = document.createElement("div"); av.className = "avatar-sm"; av.textContent = (p.full_name || "؟").charAt(0);
+          const info = document.createElement("div"); const st = document.createElement("strong"); st.textContent = p.full_name; const sm = document.createElement("small"); sm.textContent = `${p.profession} • ${wilayaLabel(p.wilaya_code)}`;
+          info.append(st, sm); main.append(av, info); btn.append(main, makeBadge("فتح الملف", "blue"));
+          btn.addEventListener("click", () => { closeModal("savedModal"); openProfile(p); }); box.appendChild(btn);
+        });
+        openModal("savedModal");
+      }
+      document.getElementById("reportForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const target = document.getElementById("reportTarget").value.trim(), contact = document.getElementById("reportContact").value.trim(), reason = document.getElementById("reportReason").value.trim();
+        if (!reason) return;
+        if (useSupabase) { const { error } = await sb.from("reports").insert({ reporter_info: contact || "زائر", target_info: target || "عام", reason }); if (error) { showToast("تعذر إرسال البلاغ."); return; } }
+        else { state.reports.unshift({ target, contact, reason, time: new Date().toLocaleString("ar-DZ") }); persistDemo(); }
+        e.target.reset(); closeModal("reportModal"); showToast("تم إرسال البلاغ للإدارة بنجاح.");
+      });
+
+      function monitorLiveRoomAsAdmin(roomName) {
+        if (!useSupabase || !state.adminAuthed) return;
+        const feed = document.getElementById("adminLiveRoomFeed"); clearElement(feed);
+        const h = document.createElement("div"); h.style.fontWeight = "800"; h.style.marginBottom = "0.4rem"; h.textContent = `مراقبة مباشرة لغرفة «${roomName}»:`; feed.appendChild(h);
+        if (state.adminMonitorChannel) sb.removeChannel(state.adminMonitorChannel);
+        const ch = sb.channel(`room10:${roomName}`, { config: { broadcast: { self: false } } });
+        ch.on("broadcast", { event: "msg" }, ({ payload }) => {
+          if (!payload) return; const row = document.createElement("div"); row.style.borderBottom = "1px solid var(--border)"; row.style.padding = "0.25rem 0";
+          row.textContent = `[${formatTime(payload.ts)}] ${String(payload.sender || "عضو")}: ${payload.type === "text" ? String(payload.body || "") : "[صورة]"}`;
+          feed.appendChild(row); feed.scrollTop = feed.scrollHeight;
+        });
+        ch.subscribe(); state.adminMonitorChannel = ch;
+      }
+      function renderAdminLiveRooms() {
+        pruneStaleRooms();
+        const bar = document.getElementById("adminLiveRoomsBar"); clearElement(bar);
+        document.getElementById("admActiveRooms").textContent = String(state.lobbyRooms.size);
+        if (!state.lobbyRooms.size) { const n = document.createElement("span"); n.style.fontSize = "0.82rem"; n.style.color = "var(--muted)"; n.textContent = "لا توجد غرف نشطة حالياً."; bar.appendChild(n); return; }
+        state.lobbyRooms.forEach((m, name) => {
+          const c = document.createElement("button"); c.type = "button"; c.className = "room-chip"; c.textContent = `${name} (${m.count}/10)`;
+          c.addEventListener("click", () => monitorLiveRoomAsAdmin(name)); bar.appendChild(c);
+        });
+      }
+      async function openAdminModal() {
+        const nc = document.getElementById("adminNotConfigured"), lb = document.getElementById("adminLoginBox"), db = document.getElementById("adminDashboard");
+        if (!useSupabase) { nc.style.display = "flex"; lb.style.display = "none"; db.style.display = "none"; openModal("adminModal"); return; }
+        nc.style.display = "none";
+        if (state.user && state.myProfile?.role === "admin") { state.adminAuthed = true; lb.style.display = "none"; db.style.display = "block"; await loadAdminDashboard(); }
+        else { state.adminAuthed = false; lb.style.display = "block"; db.style.display = "none"; }
+        openModal("adminModal");
+      }
+      async function loadAdminDashboard() {
+        if (!useSupabase || !state.adminAuthed) return;
+        const { data: flgs } = await sb.from("feature_flags").select("key,enabled,label_ar").order("key"); if (flgs) state.flags = flgs;
+        const fw = document.getElementById("adminFlags"); clearElement(fw);
+        state.flags.forEach(f => {
+          const lbl = document.createElement("label"); lbl.className = "flag-row"; const txt = document.createElement("span"); txt.textContent = f.label_ar;
+          const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = Boolean(f.enabled);
+          chk.addEventListener("change", async () => { const prev = f.enabled; const { error } = await sb.from("feature_flags").update({ enabled: chk.checked }).eq("key", f.key); if (error) { chk.checked = prev; showToast("فشل التحديث."); return; } f.enabled = chk.checked; applyFlagsAndStats(); showToast(`تم تحديث: ${f.label_ar}`); });
+          lbl.append(txt, chk); fw.appendChild(lbl);
+        });
+        const { data: profs } = await sb.from("profiles").select("id,full_name,profession,wilaya_code,is_verified,is_featured,is_banned,role,created_at").order("created_at", { ascending: false }).limit(300);
+        state.adminProfilesCache = profs || [];
+        document.getElementById("admTotalUsers").textContent = String(state.adminProfilesCache.length);
+        document.getElementById("admBannedUsers").textContent = String(state.adminProfilesCache.filter(p => p.is_banned).length);
+        const nameById = new Map(state.adminProfilesCache.map(p => [p.id, p.full_name]));
+        renderAdminProfilesTable(); renderAdminLiveRooms();
+
+        const cb = document.getElementById("adminChatsLog"); clearElement(cb);
+        const { data: msgs } = await sb.from("private_messages").select("sender_id,receiver_id,msg_type,body,created_at").order("created_at", { ascending: false }).limit(40);
+        if (!msgs?.length) cb.textContent = "لا توجد محادثات خاصة مسجّلة.";
+        else msgs.forEach(m => { const r = document.createElement("div"); r.style.borderBottom = "1px solid var(--border)"; r.style.paddingBottom = "0.3rem"; r.textContent = `[${formatTime(m.created_at)}] ${nameById.get(m.sender_id) || "مرسل"} ← ${nameById.get(m.receiver_id) || "مستقبل"}: ${m.msg_type === "text" ? m.body : `[${m.msg_type}]`}`; cb.appendChild(r); });
+
+        const rb = document.getElementById("adminReportsLog"); clearElement(rb);
+        const { data: reps } = await sb.from("reports").select("id,target_info,reporter_info,reason,resolved").order("created_at", { ascending: false }).limit(60);
+        const allReps = reps || []; document.getElementById("admOpenReports").textContent = String(allReps.filter(r => !r.resolved).length);
+        if (!allReps.length) rb.textContent = "لا توجد بلاغات حالياً.";
+        else allReps.forEach(r => {
+          const row = document.createElement("div"); row.style.display = "flex"; row.style.justifyContent = "space-between"; row.style.gap = "0.5rem"; row.style.flexWrap = "wrap";
+          const info = document.createElement("span"); info.textContent = `• ${r.target_info || "عام"}: ${r.reason} (${r.reporter_info || "زائر"}) ${r.resolved ? "[تمت المعالجة]" : ""}`;
+          const acts = document.createElement("div"); acts.className = "admin-actions";
+          const resBtn = document.createElement("button"); resBtn.type = "button"; resBtn.className = "btn-sm"; resBtn.textContent = r.resolved ? "إعادة فتح" : "تم الحل";
+          resBtn.addEventListener("click", async () => { await sb.from("reports").update({ resolved: !r.resolved }).eq("id", r.id); loadAdminDashboard(); });
+          const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "btn-sm danger"; delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => { await sb.from("reports").delete().eq("id", r.id); loadAdminDashboard(); });
+          acts.append(resBtn, delBtn); row.append(info, acts); rb.appendChild(row);
+        });
+      }
+      function renderAdminProfilesTable() {
+        const tbody = document.getElementById("adminProfilesTable"); clearElement(tbody);
+        const q = normalizeArabic(document.getElementById("adminSearchInput").value);
+        state.adminProfilesCache.filter(p => !q || normalizeArabic(p.full_name).includes(q) || normalizeArabic(p.profession).includes(q)).forEach(p => {
+          const tr = document.createElement("tr");
+          const tdN = document.createElement("td"); tdN.textContent = p.full_name;
+          const tdP = document.createElement("td"); tdP.textContent = p.profession;
+          const tdW = document.createElement("td"); tdW.textContent = wilayaLabel(p.wilaya_code);
+          const tdS = document.createElement("td"); tdS.appendChild(makeBadge(p.is_banned ? "محظور" : "نشط", p.is_banned ? "busy" : "ok"));
+          const tdA = document.createElement("td"); const aw = document.createElement("div"); aw.className = "admin-actions";
+          const addT = (lbl, field, danger = false) => {
+            const b = document.createElement("button"); b.type = "button"; b.className = `btn-sm${danger ? " danger" : ""}`; b.textContent = lbl;
+            b.addEventListener("click", async () => { const nv = !p[field]; const { error } = await sb.from("profiles").update({ [field]: nv }).eq("id", p.id); if (error) { showToast("فشل التحديث."); return; } p[field] = nv; document.getElementById("admBannedUsers").textContent = String(state.adminProfilesCache.filter(x => x.is_banned).length); renderAdminProfilesTable(); });
+            aw.appendChild(b);
+          };
+          addT(p.is_verified ? "إلغاء توثيق" : "توثيق", "is_verified"); addT(p.is_featured ? "إلغاء تمييز" : "تمييز", "is_featured");
+          if (p.role !== "admin") addT(p.is_banned ? "فك الحظر" : "حظر", "is_banned", !p.is_banned);
+          tdA.appendChild(aw); tr.append(tdN, tdP, tdW, tdS, tdA); tbody.appendChild(tr);
+        });
+      }
+      document.getElementById("adminSearchInput").addEventListener("input", renderAdminProfilesTable);
+      document.getElementById("adminRefreshBtn").addEventListener("click", loadAdminDashboard);
+      document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); if (!useSupabase) return;
+        const { data, error } = await sb.auth.signInWithPassword({ email: document.getElementById("adminEmail").value.trim(), password: document.getElementById("adminPassword").value });
+        if (error) { showToast("فشل الدخول."); return; }
+        const { data: prof } = await sb.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+        if (prof?.role !== "admin") { await sb.auth.signOut(); showToast("لا يملك صلاحية المالك."); return; }
+        state.user = data.user; await refreshUserProfile(); state.adminAuthed = true; e.target.reset();
+        document.getElementById("adminLoginBox").style.display = "none"; document.getElementById("adminDashboard").style.display = "block"; await loadAdminDashboard();
+      });
+      document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+        if (state.adminMonitorChannel && useSupabase) { sb.removeChannel(state.adminMonitorChannel); state.adminMonitorChannel = null; }
+        if (useSupabase) await sb.auth.signOut(); state.adminAuthed = false; state.user = null; state.myProfile = null; applyFlagsAndStats(); closeModal("adminModal"); showToast("تم الخروج.");
+      });
+      document.getElementById("saveAnnouncementBtn").addEventListener("click", async () => {
+        const t = document.getElementById("adminAnnouncementInput").value.trim(); if (!t || !useSupabase || !state.adminAuthed) return;
+        await sb.from("announcements").update({ active: false }).eq("active", true); await sb.from("announcements").insert({ message: t, active: true });
+        state.announcement = t; applyFlagsAndStats(); showToast("تم نشر الإعلان.");
+      });
+      document.getElementById("clearAnnouncementBtn").addEventListener("click", async () => {
+        if (!useSupabase || !state.adminAuthed) return;
+        await sb.from("announcements").update({ active: false }).eq("active", true); state.announcement = ""; applyFlagsAndStats(); showToast("تم إخفاء الإعلان.");
+      });
+      function closeAdminModal() {
+        if (state.adminMonitorChannel && useSupabase) { sb.removeChannel(state.adminMonitorChannel); state.adminMonitorChannel = null; }
+        closeModal("adminModal");
+        if (window.location.hash === "#admin-control") history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      document.getElementById("closeAdminModalBtn").addEventListener("click", closeAdminModal);
+      window.addEventListener("hashchange", () => { if (window.location.hash === "#admin-control") openAdminModal(); });
+
+      const drawer = document.getElementById("menuDrawer"), drawerOverlay = document.getElementById("drawerOverlay");
+      function openDrawer() { drawer.classList.add("open"); drawerOverlay.classList.add("open"); }
+      function closeDrawer() { drawer.classList.remove("open"); drawerOverlay.classList.remove("open"); }
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+      document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      drawerOverlay.addEventListener("click", closeDrawer);
+      document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(b.dataset.close)));
+      document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => {
+        if (e.target !== m) return;
+        if (m.id === "groupChatModal") closeAndWipeGroupChat();
+        else if (m.id === "profileModal") closeProfileModal();
+        else if (m.id === "adminModal") closeAdminModal();
+        else closeModal(m.id);
+      }));
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (drawer.classList.contains("open")) { closeDrawer(); return; }
+        const openMs = document.querySelectorAll(".modal.open"); if (!openMs.length) return;
+        const top = openMs[openMs.length - 1];
+        if (top.id === "groupChatModal") closeAndWipeGroupChat();
+        else if (top.id === "profileModal") closeProfileModal();
+        else if (top.id === "adminModal") closeAdminModal();
+        else closeModal(top.id);
+      });
+
+      const openAuthAction = () => { state.authTab = "register"; configureAuthModal(); openModal("authModal"); };
+      document.getElementById("openAuthBtn").addEventListener("click", openAuthAction);
+      document.getElementById("openInboxBtn").addEventListener("click", openInboxModal);
+      document.getElementById("openGroupChatBtn").addEventListener("click", () => { joinGroupRoom(state.activeRoom); openModal("groupChatModal"); });
+      document.getElementById("openSavedBtn").addEventListener("click", openSavedModal);
+      document.getElementById("openPrivacyBtn").addEventListener("click", () => openModal("privacyModal"));
+      document.getElementById("footerPrivacyBtn").addEventListener("click", () => openModal("privacyModal"));
+      document.getElementById("subscriptionsTopBtn").addEventListener("click", () => showToast("خطط الاشتراكات المميزة قريباً."));
+      document.getElementById("taskOpenAuth").addEventListener("click", () => { closeDrawer(); openAuthAction(); });
+      document.getElementById("taskOpenInbox").addEventListener("click", () => { closeDrawer(); openInboxModal(); });
+      document.getElementById("taskFocusSearch").addEventListener("click", () => { closeDrawer(); searchProfession.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+      document.getElementById("taskOpenGroup").addEventListener("click", () => { closeDrawer(); joinGroupRoom(state.activeRoom); openModal("groupChatModal"); });
+      document.getElementById("taskOpenSaved").addEventListener("click", () => { closeDrawer(); openSavedModal(); });
+      document.getElementById("taskOpenReport").addEventListener("click", () => { closeDrawer(); openModal("reportModal"); });
+      document.getElementById("taskOpenPrivacy").addEventListener("click", () => { closeDrawer(); openModal("privacyModal"); });
+      document.getElementById("taskOpenMission").addEventListener("click", () => { closeDrawer(); document.getElementById("missionSection").scrollIntoView({ behavior: "smooth" }); });
+
+      const now = new Date();
+      document.getElementById("footerYear").textContent = String(now.getFullYear());
+      document.getElementById("todayDate").textContent = "تاريخ اليوم: " + now.toLocaleDateString("ar-DZ", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>
