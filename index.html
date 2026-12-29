@@ -373,6 +373,10 @@
           <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           <span id="openAuthBtnLabel">تسجيل / حساب</span>
         </button>
+        <button type="button" class="grad-btn warm" id="openAdminBtn" style="display:none;" aria-label="قسم المدير">
+          <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>مدير</span>
+        </button>
         <button type="button" class="grad-btn alt" id="openInboxBtn" style="display:none;">
           <svg class="svg-ic sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           <span>رسائلي</span>
@@ -501,6 +505,7 @@
     </div>
     <div class="drawer-body">
       <button type="button" class="menu-task" id="taskOpenAuth"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg><span>حسابي / تسجيل حرفي جديد (مجاني)</span></button>
+      <button type="button" class="menu-task" id="taskOpenAdmin" style="display:none;"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>قسم المدير (خاص)</span></button>
       <button type="button" class="menu-task" id="taskOpenInbox" style="display:none;"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>صندوق الرسائل الواردة</span></button>
       <button type="button" class="menu-task" id="taskFocusSearch"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>البحث عن حرفي في ولايتك</span></button>
       <button type="button" class="menu-task" id="taskOpenGroup"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>دخول غرف دردشة الـ 10</span></button>
@@ -536,6 +541,13 @@
         <button type="button" class="close-x" data-close="authModal" aria-label="إغلاق"><svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div class="modal-body">
+        <div id="authVerifyNotice" class="notice-box" style="display:none; flex-direction:column; gap:0.55rem;">
+          <span id="authVerifyText"></span>
+          <button type="button" class="btn-sm" id="resendVerifyBtn">إعادة إرسال رابط التفعيل</button>
+        </div>
+        <div id="authProfileNotice" class="notice-box" style="display:none;">
+          <span>حسابك مفعّل لكن ملفك المهني غير مكتمل بعد. أكمل الاسم والمهنة والولاية ثم اضغط حفظ.</span>
+        </div>
         <div class="notice-box">
           <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span>لحماية خصوصيتك وبقاء التواصل عبر المنصة، لا توجد خانة رقم هاتف في التسجيل. يمكنك تبادل الرقم داخل المحادثة الخاصة فقط إن رغبت.</span>
@@ -913,7 +925,7 @@
         totalProfilesCount: 0, user: null, myProfile: null, activeProfile: null, chatPartnerId: null,
         adminAuthed: false, adminProfilesCache: [], rooms: { "غرفة عامة #1": { users: 1, messages: [] } },
         activeRoom: "غرفة عامة #1", lobbyRooms: new Map(), clientKey: randomToken(),
-        groupChannel: null, lobbyChannel: null, privateChannel: null, adminMonitorChannel: null, authTab: "register"
+        groupChannel: null, lobbyChannel: null, privateChannel: null, adminMonitorChannel: null, authTab: "register", pendingVerifyEmail: ""
       };
 
       function persistDemo() {
@@ -943,18 +955,41 @@
         document.getElementById("openInboxBtn").style.display = showInbox ? "inline-flex" : "none";
         document.getElementById("taskOpenInbox").style.display = showInbox ? "flex" : "none";
         document.getElementById("openAuthBtnLabel").textContent = (useSupabase && state.user) ? "ملفي المهني" : "تسجيل / حساب";
+        const isAdmin = useSupabase && Boolean(state.user) && state.myProfile?.role === "admin";
+        document.getElementById("openAdminBtn").style.display = isAdmin ? "inline-flex" : "none";
+        document.getElementById("taskOpenAdmin").style.display = isAdmin ? "flex" : "none";
+        if (!isAdmin) state.adminAuthed = false;
         document.getElementById("drawerCredsWrap").style.display = (useSupabase && !state.user) ? "block" : "none";
         document.getElementById("drawerEmail").required = (useSupabase && !state.user);
         document.getElementById("drawerPassword").required = (useSupabase && !state.user);
       }
 
+      const PROFILE_COLUMNS = "id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured,is_banned,role";
+      async function createProfileFromMetadata() {
+        if (!useSupabase || !state.user || state.myProfile) return;
+        const meta = state.user.user_metadata || {};
+        const fullName = String(meta.full_name || "").trim();
+        const profession = String(meta.profession || "").trim();
+        const wilaya = Number(meta.wilaya_code);
+        if (!fullName || !profession || !wilaya) return;
+        const { error } = await sb.from("profiles").insert({
+          id: state.user.id, full_name: fullName, profession, profession_norm: normalizeArabic(profession),
+          wilaya_code: wilaya, bio: String(meta.bio || "").trim() || "متاح للعمل داخل الولاية.",
+          is_available: meta.is_available !== false
+        });
+        if (error && error.code !== "23505") { console.log("[v0] createProfileFromMetadata failed:", error.message); return; }
+        const { data: created } = await sb.from("profiles").select(PROFILE_COLUMNS).eq("id", state.user.id).maybeSingle();
+        state.myProfile = created || null;
+      }
       async function refreshUserProfile() {
         if (!useSupabase || !state.user) { state.myProfile = null; if (useSupabase) state.savedIds = []; applyFlagsAndStats(); return; }
         const [{ data: prof }, { data: savedRows }] = await Promise.all([
-          sb.from("profiles").select("id,full_name,profession,wilaya_code,bio,is_available,is_verified,is_featured,is_banned,role").eq("id", state.user.id).maybeSingle(),
+          sb.from("profiles").select(PROFILE_COLUMNS).eq("id", state.user.id).maybeSingle(),
           sb.from("saved_craftsmen").select("craftsman_id").eq("user_id", state.user.id)
         ]);
-        state.myProfile = prof || null; state.savedIds = savedRows ? savedRows.map(r => r.craftsman_id) : []; applyFlagsAndStats();
+        state.myProfile = prof || null;
+        if (!state.myProfile) await createProfileFromMetadata();
+        state.savedIds = savedRows ? savedRows.map(r => r.craftsman_id) : []; applyFlagsAndStats();
       }
       function initRoomLobby() {
         if (!useSupabase) return;
@@ -985,7 +1020,14 @@
             if (!aRes.error && aRes.data?.[0]) state.announcement = aRes.data[0].message;
             state.user = sRes.data?.session?.user || null;
             await refreshUserProfile(); initRoomLobby();
-            sb.auth.onAuthStateChange(async (_e, sess) => { state.user = sess?.user || null; await refreshUserProfile(); if (!state.user) state.adminAuthed = false; });
+            sb.auth.onAuthStateChange((_e, sess) => {
+              const nextUser = sess?.user || null;
+              setTimeout(async () => {
+                state.user = nextUser;
+                await refreshUserProfile();
+                if (!state.user) { state.adminAuthed = false; applyFlagsAndStats(); }
+              }, 0);
+            });
           } catch { showToast("تعذر الاتصال بقاعدة البيانات حالياً."); }
         }
         applyFlagsAndStats();
@@ -1059,6 +1101,16 @@
       searchWilaya.addEventListener("change", executeSearch);
       document.addEventListener("click", (e) => { if (!document.getElementById("searchWrap").contains(e.target)) searchDropdown.classList.remove("open"); });
 
+      function authEmailRedirectUrl() { return window.location.origin + window.location.pathname; }
+      function showVerifyNotice(email) {
+        state.pendingVerifyEmail = email || state.pendingVerifyEmail;
+        document.getElementById("authVerifyText").textContent = `أرسلنا رابط التفعيل إلى ${state.pendingVerifyEmail}. افتح بريدك واضغط على الرابط ثم عد إلى الموقع — سيُفعّل حسابك ويُنشأ ملفك المهني تلقائياً.`;
+        document.getElementById("authVerifyNotice").style.display = "flex";
+      }
+      function hideAuthNotices() {
+        document.getElementById("authVerifyNotice").style.display = "none";
+        document.getElementById("authProfileNotice").style.display = "none";
+      }
       async function saveProfilePayload({ full_name, profession, wilaya_code, bio, is_available, email, password, onDone }) {
         if (!full_name || !profession || !wilaya_code) { showToast("يرجى ملء الاسم، المهنة، والولاية."); return false; }
         if (containsPhonePattern(bio) || containsPhonePattern(full_name)) { showToast("يُمنع وضع رقم هاتف في الملف العام."); return false; }
@@ -1066,10 +1118,26 @@
           let uid = state.user?.id;
           if (!uid) {
             if (!email || !password) { showToast("أدخل البريد الإلكتروني وكلمة المرور."); return false; }
-            const { data: aData, error: aErr } = await sb.auth.signUp({ email, password });
+            const { data: aData, error: aErr } = await sb.auth.signUp({
+              email, password,
+              options: {
+                emailRedirectTo: authEmailRedirectUrl(),
+                data: { full_name, profession, wilaya_code, bio: bio || "متاح للعمل داخل الولاية.", is_available }
+              }
+            });
             if (aErr) { showToast("خطأ في إنشاء الحساب: " + aErr.message); return false; }
             uid = aData.user?.id;
-            if (!aData.session) { showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتفعيله."); if (onDone) onDone(); return true; }
+            if (!aData.session) {
+              if (aData.user && Array.isArray(aData.user.identities) && aData.user.identities.length === 0) {
+                showToast("هذا البريد مسجل مسبقاً. سجّل الدخول من تبويب «تسجيل الدخول».");
+                state.authTab = "login"; configureAuthModal();
+                return false;
+              }
+              showVerifyNotice(email);
+              if (document.getElementById("authModal").classList.contains("open")) showToast("تم إنشاء الحساب! فعّل بريدك الإلكتروني ثم سجّل الدخول.");
+              else { showToast("تم إنشاء الحساب! افحص بريدك الإلكتروني لتفعيله."); if (onDone) onDone(); }
+              return true;
+            }
             state.user = aData.user;
           }
           const { error } = await sb.from("profiles").upsert({ id: uid, full_name, profession, profession_norm: normalizeArabic(profession), wilaya_code, bio: bio || "متاح للعمل داخل الولاية.", is_available });
@@ -1090,8 +1158,11 @@
         const credsWrap = document.getElementById("signupCredsWrap"), availWrap = document.getElementById("profAvailWrap");
         const logoutBtn = document.getElementById("logoutBtn"), delBtn = document.getElementById("deleteAccountBtn");
         const submitBtn = document.getElementById("profFormSubmitBtn"), title = document.getElementById("authModalTitle");
+        hideAuthNotices();
         if (logged) {
-          title.textContent = "تعديل ملفي المهني"; tabs.style.display = "none"; loginForm.style.display = "none"; profileForm.style.display = "block";
+          title.textContent = state.myProfile ? "تعديل ملفي المهني" : "إكمال ملفي المهني";
+          if (!state.myProfile) document.getElementById("authProfileNotice").style.display = "flex";
+          tabs.style.display = "none"; loginForm.style.display = "none"; profileForm.style.display = "block";
           credsWrap.style.display = "none"; document.getElementById("signupEmail").required = false; document.getElementById("signupPassword").required = false;
           availWrap.style.display = "block"; logoutBtn.style.display = "inline-flex"; delBtn.style.display = "inline-flex"; submitBtn.textContent = "حفظ التعديلات";
           document.getElementById("profFormName").value = state.myProfile?.full_name || "";
@@ -1114,6 +1185,11 @@
           credsWrap.style.display = "none"; availWrap.style.display = "block"; logoutBtn.style.display = "none"; delBtn.style.display = "none"; submitBtn.textContent = "إتمام التسجيل المجاني";
         }
       }
+      document.getElementById("resendVerifyBtn").addEventListener("click", async () => {
+        if (!useSupabase || !state.pendingVerifyEmail) return;
+        const { error } = await sb.auth.resend({ type: "signup", email: state.pendingVerifyEmail, options: { emailRedirectTo: authEmailRedirectUrl() } });
+        showToast(error ? "تعذر إرسال الرابط: " + error.message : "تمت إعادة إرسال رابط التفعيل إلى بريدك.");
+      });
       document.getElementById("tabRegisterBtn").addEventListener("click", () => { state.authTab = "register"; configureAuthModal(); });
       document.getElementById("tabLoginBtn").addEventListener("click", () => { state.authTab = "login"; configureAuthModal(); });
       document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -1485,9 +1561,11 @@
         const nc = document.getElementById("adminNotConfigured"), lb = document.getElementById("adminLoginBox"), db = document.getElementById("adminDashboard");
         if (!useSupabase) { nc.style.display = "flex"; lb.style.display = "none"; db.style.display = "none"; openModal("adminModal"); return; }
         nc.style.display = "none";
-        if (state.user && state.myProfile?.role === "admin") { state.adminAuthed = true; lb.style.display = "none"; db.style.display = "block"; await loadAdminDashboard(); }
-        else { state.adminAuthed = false; lb.style.display = "block"; db.style.display = "none"; }
-        openModal("adminModal");
+        if (state.user && state.myProfile?.role === "admin") { state.adminAuthed = true; lb.style.display = "none"; db.style.display = "block"; openModal("adminModal"); await loadAdminDashboard(); return; }
+        state.adminAuthed = false; db.style.display = "none";
+        if (window.location.hash === "#admin-control") { lb.style.display = "block"; openModal("adminModal"); return; }
+        lb.style.display = "none";
+        showToast("قسم المدير خاص بإدارة المنصة فقط.");
       }
       async function loadAdminDashboard() {
         if (!useSupabase || !state.adminAuthed) return;
@@ -1608,6 +1686,7 @@
 
       const openAuthAction = () => { state.authTab = "register"; configureAuthModal(); openModal("authModal"); };
       document.getElementById("openAuthBtn").addEventListener("click", openAuthAction);
+      document.getElementById("openAdminBtn").addEventListener("click", () => openAdminModal());
       document.getElementById("openInboxBtn").addEventListener("click", openInboxModal);
       document.getElementById("openGroupChatBtn").addEventListener("click", () => { joinGroupRoom(state.activeRoom); openModal("groupChatModal"); });
       document.getElementById("openSavedBtn").addEventListener("click", openSavedModal);
@@ -1615,6 +1694,7 @@
       document.getElementById("footerPrivacyBtn").addEventListener("click", () => openModal("privacyModal"));
       document.getElementById("subscriptionsTopBtn").addEventListener("click", () => showToast("خطط الاشتراكات المميزة قريباً."));
       document.getElementById("taskOpenAuth").addEventListener("click", () => { closeDrawer(); openAuthAction(); });
+      document.getElementById("taskOpenAdmin").addEventListener("click", () => { closeDrawer(); openAdminModal(); });
       document.getElementById("taskOpenInbox").addEventListener("click", () => { closeDrawer(); openInboxModal(); });
       document.getElementById("taskFocusSearch").addEventListener("click", () => { closeDrawer(); searchProfession.focus(); window.scrollTo({ top: 0, behavior: "smooth" }); });
       document.getElementById("taskOpenGroup").addEventListener("click", () => { closeDrawer(); joinGroupRoom(state.activeRoom); openModal("groupChatModal"); });
